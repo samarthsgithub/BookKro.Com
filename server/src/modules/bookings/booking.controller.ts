@@ -1,0 +1,19 @@
+import { RequestHandler } from "express";
+import { AuthenticatedRequest } from "../../middleware/authenticate";
+import { BookingService } from "./booking.service";
+import { bookEventSchema } from "./booking.validation";
+
+export class BookingController {
+  constructor(private readonly bookingService: BookingService) {}
+
+  book: RequestHandler = async (req, res, next) => {
+    try {
+      const { ticketCount } = bookEventSchema.parse(req.body);
+      const { sub: userId } = (req as AuthenticatedRequest).user;
+      const booking = await this.bookingService.bookTickets(String(req.params.id), userId, ticketCount);
+      res.status(201).json(booking);
+    } catch (err) {
+      next(err);
+    }
+  };
+}
