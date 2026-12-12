@@ -5,7 +5,8 @@
   "scripts": {
     "test": "jest",
     "build": "tsc -p tsconfig.json",
-    "dev": "ts-node src/server.ts"
+    "dev": "ts-node src/server.ts",
+    "db:migrate:test": "node scripts/migrate-test-db.js"
   },
   "keywords": [],
   "author": "",
