@@ -72,4 +72,20 @@ describe("GET /api/events/search", () => {
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0]).toMatchObject({ venue: "Downtown Stadium" });
   });
+
+  it("filters by dateFrom/dateTo range", async () => {
+    const token = await createUserToken("events-search-user@example.com");
+    await createEvent({ eventCode: "EARLY", dateTime: new Date("2099-03-01T00:00:00.000Z") });
+    await createEvent({ eventCode: "MID", dateTime: new Date("2099-06-01T00:00:00.000Z") });
+    await createEvent({ eventCode: "LATE", dateTime: new Date("2099-09-01T00:00:00.000Z") });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ dateFrom: "2099-04-01T00:00:00.000Z", dateTo: "2099-07-01T00:00:00.000Z" })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0]).toMatchObject({ eventCode: "MID" });
+  });
 });
