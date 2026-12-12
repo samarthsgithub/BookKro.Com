@@ -1,15 +1,22 @@
 import { useState, type FormEvent } from 'react';
+import { getErrorMessage } from '../../lib/errors';
 import { register } from './auth.api';
 
 function RegisterForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await register({ email, password });
-    setSuccess(true);
+    setError(null);
+    try {
+      await register({ email, password });
+      setSuccess(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   }
 
   return (
@@ -33,6 +40,7 @@ function RegisterForm() {
       <button type="submit">Register</button>
 
       {success && <p>Registration successful.</p>}
+      {error && <p role="alert">{error}</p>}
     </form>
   );
 }
