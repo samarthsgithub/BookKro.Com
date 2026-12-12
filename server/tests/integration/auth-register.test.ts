@@ -22,4 +22,19 @@ describe("POST /api/auth/register", () => {
     expect(response.body).not.toHaveProperty("passwordHash");
     expect(response.body).not.toHaveProperty("password");
   });
+
+  it("rejects a duplicate email with 409", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ email: "dup@example.com", password: "Str0ng!Pass" });
+
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({ email: "dup@example.com", password: "Str0ng!Pass" });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({
+      error: { code: "EMAIL_ALREADY_REGISTERED" },
+    });
+  });
 });
