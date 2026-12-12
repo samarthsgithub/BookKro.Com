@@ -1,7 +1,7 @@
 import request from "supertest";
 import { app } from "../../src/app";
 import { prisma } from "../../src/config/prisma";
-import { createAdminToken } from "../helpers/auth-tokens";
+import { createAdminToken, createUserToken } from "../helpers/auth-tokens";
 import { createEvent } from "../helpers/create-event";
 
 describe("POST /api/events/:id/add-seats", () => {
@@ -55,5 +55,18 @@ describe("POST /api/events/:id/add-seats", () => {
 
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ error: { code: "EVENT_NOT_FOUND" } });
+  });
+
+  it("rejects a non-admin user with 403", async () => {
+    const token = await createUserToken("events-add-seats-user@example.com");
+    const event = await createEvent();
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ seats: 5 });
+
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
 });
