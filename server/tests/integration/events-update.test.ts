@@ -54,4 +54,23 @@ describe("PUT /api/events/:id", () => {
       seatsAvailable: 100,
     });
   });
+
+  it("returns 404 for an unknown event id", async () => {
+    const token = await createAdminToken("events-update-admin@example.com");
+
+    const response = await request(app)
+      .put("/api/events/00000000-0000-0000-0000-000000000000")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventCode: "ANY-CODE",
+        name: "Updated Concert",
+        venue: "Updated Arena",
+        category: "music",
+        dateTime: "2099-02-01T00:00:00.000Z",
+        priceCents: 3000,
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toMatchObject({ error: { code: "EVENT_NOT_FOUND" } });
+  });
 });
