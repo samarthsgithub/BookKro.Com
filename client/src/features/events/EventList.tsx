@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getErrorMessage } from '../../lib/errors';
-import { listEvents, type Event } from './events.api';
+import { listEvents, searchEvents, type Event } from './events.api';
 
 function EventList() {
   const [events, setEvents] = useState<Event[] | null>(null);
@@ -17,7 +17,11 @@ function EventList() {
   }, []);
 
   function handleSubmit() {
-    // Behaviour for submitting the filters is added in the next step.
+    setError(null);
+    const filters = { name, category, dateFrom, dateTo };
+    const hasFilter = Object.values(filters).some((value) => value !== '');
+    const request = hasFilter ? searchEvents(filters) : listEvents();
+    request.then((result) => setEvents(result.events)).catch((err) => setError(getErrorMessage(err)));
   }
 
   return (
