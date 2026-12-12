@@ -1,7 +1,9 @@
 import { Event, Prisma, PrismaClient } from "../../../generated/prisma/client";
+import { escapeLikePattern } from "../../utils/escape-like";
 
 export interface EventSearchFilters {
   category?: string;
+  name?: string;
 }
 
 export class EventRepository {
@@ -44,6 +46,7 @@ export class EventRepository {
       isDeleted: false,
       dateTime: { gte: after },
       ...(filters.category ? { category: filters.category } : {}),
+      ...(filters.name ? { name: { contains: escapeLikePattern(filters.name), mode: "insensitive" } } : {}),
     };
 
     const [events, total] = await Promise.all([
