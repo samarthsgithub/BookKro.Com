@@ -69,4 +69,18 @@ describe("POST /api/bookings/:id/cancel", () => {
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ error: { code: "EVENT_ALREADY_STARTED" } });
   });
+
+  it("rejects cancelling another user's booking with 403", async () => {
+    const ownerToken = await createUserToken("bookings-cancel-owner@example.com");
+    const event = await createEvent();
+    const booking = await createBooking(ownerToken, event.id);
+
+    const otherToken = await createUserToken("bookings-cancel-other@example.com");
+    const response = await request(app)
+      .post(`/api/bookings/${booking.id}/cancel`)
+      .set("Authorization", `Bearer ${otherToken}`);
+
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
+  });
 });
