@@ -65,4 +65,14 @@ describe("POST /api/auth/register", () => {
       error: { code: "VALIDATION_ERROR" },
     });
   });
+
+  it("ignores a role field in the request body and always creates a USER", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ email: "wannabe-admin@example.com", password: "Str0ng!Pass", role: "ADMIN" });
+
+    const stored = await prisma.user.findUnique({ where: { email: "wannabe-admin@example.com" } });
+
+    expect(stored?.role).toBe("USER");
+  });
 });
