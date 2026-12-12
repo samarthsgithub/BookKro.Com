@@ -180,7 +180,7 @@ Checked off as each slice's test/feat/refactor commits land.
 - [x] 10. Delete event — happy path (soft delete), 404, non-admin (booking/history survival to be reconfirmed once bookings exist, slice 11+).
 - [x] 11. Book tickets — happy path (seats decrement, booking stored); invalid ticket count; oversell rejection; past-event rejection; concurrency test (parallel requests, no oversell) last.
 - [x] 12. Add seats (admin) — happy path, validation, non-admin.
-- [ ] 13. My bookings — returns own only.
+- [x] 13. My bookings — returns own only.
 - [ ] 14. Cancel booking — happy path (seats restored); non-owner rejection; double-cancel rejection; after-event-start rejection; concurrency test (parallel cancel, no double-credit).
 - [ ] 15. Frontend slices (one behaviour at a time, same rhythm): register/login forms → event list → search/filter → booking flow → my bookings/cancel → admin CRUD forms + add-seats.
 
