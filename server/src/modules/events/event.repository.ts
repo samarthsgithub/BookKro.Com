@@ -18,6 +18,10 @@ export class EventRepository {
     return this.prisma.event.findUnique({ where: { eventCode } });
   }
 
+  findById(id: string): Promise<Event | null> {
+    return this.prisma.event.findUnique({ where: { id } });
+  }
+
   create(data: {
     eventCode: string;
     name: string;
@@ -28,6 +32,13 @@ export class EventRepository {
     seatsAvailable: number;
   }): Promise<Event> {
     return this.prisma.event.create({ data });
+  }
+
+  update(
+    id: string,
+    data: { eventCode: string; name: string; venue: string; category: string; dateTime: Date; priceCents: number },
+  ): Promise<Event> {
+    return this.prisma.event.update({ where: { id }, data });
   }
 
   findUpcoming(after: Date, skip: number, take: number): Promise<{ events: Event[]; total: number }> {

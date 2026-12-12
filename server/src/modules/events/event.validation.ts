@@ -12,6 +12,17 @@ export const createEventSchema = z.object({
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
+export const updateEventSchema = z.object({
+  eventCode: z.string().min(1),
+  name: z.string().min(1),
+  venue: z.string().min(1),
+  category: z.string().min(1),
+  dateTime: z.string().datetime(),
+  priceCents: z.number().int().nonnegative(),
+});
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
 export const listEventsQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(10),
