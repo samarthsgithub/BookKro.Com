@@ -114,4 +114,20 @@ describe("PUT /api/events/:id", () => {
     expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const event = await createEvent();
+
+    const response = await request(app).put(`/api/events/${event.id}`).send({
+      eventCode: event.eventCode,
+      name: "Updated Concert",
+      venue: "Updated Arena",
+      category: "music",
+      dateTime: "2099-02-01T00:00:00.000Z",
+      priceCents: 3000,
+    });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
