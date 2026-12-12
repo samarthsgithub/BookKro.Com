@@ -1,5 +1,5 @@
 import { httpClient } from '../../../src/lib/httpClient';
-import { listEvents, searchEvents } from '../../../src/features/events/events.api';
+import { bookEvent, listEvents, searchEvents } from '../../../src/features/events/events.api';
 
 vi.mock('../../../src/lib/httpClient');
 
@@ -40,5 +40,17 @@ describe('searchEvents', () => {
 
     expect(httpClient.get).toHaveBeenCalledWith('/events/search', { params: { name: 'Concert' } });
     expect(result).toEqual(body);
+  });
+});
+
+describe('bookEvent', () => {
+  it('posts the ticket count to /events/:id/book and returns the booking', async () => {
+    const booking = { id: 'b1', ticketCount: 2, totalPriceCents: 5000, status: 'CONFIRMED' };
+    vi.mocked(httpClient.post).mockResolvedValue({ data: booking });
+
+    const result = await bookEvent('1', 2);
+
+    expect(httpClient.post).toHaveBeenCalledWith('/events/1/book', { ticketCount: 2 });
+    expect(result).toEqual(booking);
   });
 });
