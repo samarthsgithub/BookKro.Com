@@ -43,7 +43,7 @@ function renderLoginForm() {
 
 describe('LoginForm', () => {
   it('renders labelled email and password fields and a submit button', () => {
-    render(<LoginForm />);
+    renderLoginForm();
 
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();

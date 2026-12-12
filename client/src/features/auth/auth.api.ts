@@ -14,3 +14,17 @@ export async function register(input: RegisterInput): Promise<RegisteredUser> {
   const { data } = await httpClient.post<RegisteredUser>('/auth/register', input);
   return data;
 }
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export interface LoginResult {
+  accessToken: string;
+}
+
+export async function login(input: LoginInput): Promise<LoginResult> {
+  const { data } = await httpClient.post<LoginResult>('/auth/login', input);
+  return data;
+}
