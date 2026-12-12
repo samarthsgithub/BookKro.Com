@@ -52,4 +52,13 @@ describe("POST /api/auth/refresh", () => {
       error: { code: "INVALID_REFRESH_TOKEN" },
     });
   });
+
+  it("rejects a request with no refresh cookie with 401", async () => {
+    const response = await request(app).post("/api/auth/refresh");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({
+      error: { code: "INVALID_REFRESH_TOKEN" },
+    });
+  });
 });
