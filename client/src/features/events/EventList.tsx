@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
+import { getErrorMessage } from '../../lib/errors';
 import { listEvents, type Event } from './events.api';
 
 function EventList() {
   const [events, setEvents] = useState<Event[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    listEvents().then((result) => setEvents(result.events));
+    listEvents()
+      .then((result) => setEvents(result.events))
+      .catch((err) => setError(getErrorMessage(err)));
   }, []);
+
+  if (error) {
+    return <p role="alert">{error}</p>;
+  }
 
   if (events === null) {
     return <p>Loading events...</p>;
