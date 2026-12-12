@@ -1,0 +1,26 @@
+import express, { Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import { env } from "../../src/config/env";
+import { errorHandler } from "../../src/middleware/error-handler";
+import { authenticate, AuthenticatedRequest } from "../../src/middleware/authenticate";
+
+function buildTestApp() {
+  const app = express();
+  app.get("/protected", authenticate, (req: Request, res: Response) => {
+    res.status(200).json({ user: (req as AuthenticatedRequest).user });
+  });
+  app.use(errorHandler);
+  return app;
+}
+
+describe("authenticate middleware", () => {
+  const app = buildTestApp();
+
+  it("rejects a request with no Authorization header", async () => {
+    const response = await request(app).get("/protected");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
+});
