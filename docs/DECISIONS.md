@@ -85,3 +85,11 @@ The access token lives only in React state via an auth context, never in `localS
 `sessionStorage`, so it isn't readable by an injected script. It doesn't survive a full page reload;
 on app load, the client calls `POST /api/auth/refresh` once (using the httpOnly refresh cookie) to
 silently re-establish a session if one exists.
+
+## L. Attaching the access token to API requests
+> "Axios interceptor + module-level token mirror (Recommended)"
+
+`AuthContext` calls a setter in `httpClient.ts` on login/logout that mirrors the token into a
+module-level variable; a request interceptor reads it and adds `Authorization: Bearer <token>`.
+Keeps `*.api.ts` call sites simple (no token parameter threading through every authenticated call),
+while the token itself still lives only in memory, never in storage.
