@@ -24,4 +24,16 @@ TDD kata. Full requirements are in `docs/SPEC.pdf`. The spec wins over anything 
 - Show me the diff and message before committing.
 
 ## Commands
-Keep this section current once the projects are scaffolded (install, dev, test, coverage, lint).
+
+### server/
+- Install: `npm install`
+- Dev: `npm run dev`
+- Test: `npm test` (Jest + Supertest against a real local Postgres test DB; `npm run db:migrate:test` applies pending migrations to it)
+- Build: `npm run build`
+
+### client/
+- Install: `npm install`
+- Dev: `npm run dev`
+- Test: `npm test` (Vitest + Testing Library + jsdom)
+- Lint: `npm run lint`
+- Build: `npm run build`
