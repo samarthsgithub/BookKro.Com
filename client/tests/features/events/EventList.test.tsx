@@ -38,4 +38,12 @@ describe('EventList', () => {
     expect(screen.getByText('Arena')).toBeInTheDocument();
     expect(screen.getByText('$25.00')).toBeInTheDocument();
   });
+
+  it('shows an empty state when there are no upcoming events', async () => {
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+
+    render(<EventList />);
+
+    expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
+  });
 });
