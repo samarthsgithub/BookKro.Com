@@ -77,4 +77,22 @@ describe('LoginForm', () => {
 
     expect(await screen.findByText(/invalid email or password/i)).toBeInTheDocument();
   });
+
+  it('disables the submit button and shows a loading state while submitting', async () => {
+    let resolveLogin!: (value: { accessToken: string }) => void;
+    vi.mocked(authApi.login).mockImplementation(
+      () => new Promise((resolve) => { resolveLogin = resolve; }),
+    );
+    const user = userEvent.setup();
+    renderLoginForm();
+
+    await user.type(screen.getByLabelText(/email/i), 'user@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Str0ng!Pass');
+    await user.click(screen.getByRole('button', { name: /log in/i }));
+
+    expect(screen.getByRole('button', { name: /logging in/i })).toBeDisabled();
+
+    resolveLogin({ accessToken: 'abc123' });
+    expect(await screen.findByText('Home')).toBeInTheDocument();
+  });
 });
