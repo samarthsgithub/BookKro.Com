@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getErrorMessage } from '../../lib/errors';
+import BookingCard from './BookingCard';
 import { listMyBookings, type Booking } from './bookings.api';
-
-function formatPrice(priceCents: number): string {
-  return `$${(priceCents / 100).toFixed(2)}`;
-}
 
 function MyBookings() {
   const [bookings, setBookings] = useState<Booking[] | null>(null);
@@ -31,12 +28,7 @@ function MyBookings() {
   return (
     <ul>
       {bookings.map((booking) => (
-        <li key={booking.id}>
-          <p>Event: {booking.eventId}</p>
-          <p>Tickets: {booking.ticketCount}</p>
-          <p>{formatPrice(booking.totalPriceCents)}</p>
-          <p>{booking.status}</p>
-        </li>
+        <BookingCard key={booking.id} booking={booking} />
       ))}
     </ul>
   );
