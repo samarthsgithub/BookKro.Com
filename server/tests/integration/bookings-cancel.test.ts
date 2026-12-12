@@ -39,4 +39,19 @@ describe("POST /api/bookings/:id/cancel", () => {
     const updatedEvent = await prisma.event.findUnique({ where: { id: event.id } });
     expect(updatedEvent?.seatsAvailable).toBe(10);
   });
+
+  it("rejects cancelling an already-cancelled booking with 400", async () => {
+    const token = await createUserToken("bookings-cancel-user@example.com");
+    const event = await createEvent();
+    const booking = await createBooking(token, event.id);
+
+    await request(app).post(`/api/bookings/${booking.id}/cancel`).set("Authorization", `Bearer ${token}`);
+
+    const response = await request(app)
+      .post(`/api/bookings/${booking.id}/cancel`)
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: "BOOKING_ALREADY_CANCELLED" } });
+  });
 });
