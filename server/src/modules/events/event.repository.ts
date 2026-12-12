@@ -7,6 +7,8 @@ export interface EventSearchFilters {
   venue?: string;
   dateFrom?: string;
   dateTo?: string;
+  priceMin?: number;
+  priceMax?: number;
 }
 
 export class EventRepository {
@@ -53,6 +55,14 @@ export class EventRepository {
       ...(filters.category ? { category: filters.category } : {}),
       ...(filters.name ? { name: { contains: escapeLikePattern(filters.name), mode: "insensitive" } } : {}),
       ...(filters.venue ? { venue: { contains: escapeLikePattern(filters.venue), mode: "insensitive" } } : {}),
+      ...(filters.priceMin !== undefined || filters.priceMax !== undefined
+        ? {
+            priceCents: {
+              ...(filters.priceMin !== undefined ? { gte: filters.priceMin } : {}),
+              ...(filters.priceMax !== undefined ? { lte: filters.priceMax } : {}),
+            },
+          }
+        : {}),
     };
 
     const [events, total] = await Promise.all([
