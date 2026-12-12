@@ -168,7 +168,7 @@ Checked off as each slice's test/feat/refactor commits land.
 
 - [x] 1. App bootstrap — Express + Jest + Supertest wired, real local Postgres test DB connected, trivial health-check test first.
 - [x] 2. User registration — happy path, duplicate email, validation failures (incl. password complexity).
-- [ ] 3. Login — valid credentials → access token + refresh cookie; wrong password; unknown user.
+- [x] 3. Login — valid credentials → access token + refresh cookie; wrong password; unknown user.
 - [ ] 3a. Register-admin — happy path with correct `adminSecret`; 403 wrong/missing secret; duplicate email.
 - [ ] 3b. Refresh token flow — login sets cookie → refresh succeeds and rotates → reusing an old/rotated refresh token fails → logout revokes.
 - [ ] 4. Auth middleware — reject missing/invalid/expired access token on a protected dummy route.
