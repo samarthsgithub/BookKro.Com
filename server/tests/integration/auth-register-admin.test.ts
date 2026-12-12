@@ -1,0 +1,28 @@
+import request from "supertest";
+import { app } from "../../src/app";
+import { env } from "../../src/config/env";
+import { prisma } from "../../src/config/prisma";
+
+describe("POST /api/auth/register-admin", () => {
+  afterEach(async () => {
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it("creates an ADMIN user with the correct admin secret", async () => {
+    const response = await request(app).post("/api/auth/register-admin").send({
+      email: "admin@example.com",
+      password: "Str0ng!Pass",
+      adminSecret: env.ADMIN_SIGNUP_SECRET,
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ email: "admin@example.com" });
+
+    const stored = await prisma.user.findUnique({ where: { email: "admin@example.com" } });
+    expect(stored?.role).toBe("ADMIN");
+  });
+});
