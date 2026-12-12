@@ -39,3 +39,16 @@ model RefreshToken {
 
   @@index([userId])
 }
+
+model Event {
+  id             String   @id @default(uuid())
+  eventCode      String   @unique
+  name           String
+  venue          String
+  category       String
+  dateTime       DateTime
+  priceCents     Int
+  seatsAvailable Int
+  isDeleted      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
