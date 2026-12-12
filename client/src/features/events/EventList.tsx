@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getErrorMessage } from '../../lib/errors';
+import EventCard from './EventCard';
 import { listEvents, searchEvents, type ListEventsResult, type Event } from './events.api';
 
 function EventList() {
@@ -84,20 +85,11 @@ function EventList() {
     return (
       <ul>
         {events.map((event) => (
-          <li key={event.id}>
-            <h2>{event.name}</h2>
-            <p>{event.venue}</p>
-            <p>{new Date(event.dateTime).toLocaleString()}</p>
-            <p>{formatPrice(event.priceCents)}</p>
-          </li>
+          <EventCard key={event.id} event={event} />
         ))}
       </ul>
     );
   }
-}
-
-function formatPrice(priceCents: number): string {
-  return `$${(priceCents / 100).toFixed(2)}`;
 }
 
 export default EventList;
