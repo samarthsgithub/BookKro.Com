@@ -38,4 +38,36 @@ export class BookingService {
   listMyBookings(userId: string): Promise<Booking[]> {
     return this.bookingRepository.findByUserId(userId);
   }
+
+  async cancelBooking(id: string, userId: string): Promise<Booking> {
+    const booking = await this.bookingRepository.findById(id);
+    if (!booking) {
+      throw new AppError(404, "BOOKING_NOT_FOUND", "Booking not found.");
+    }
+
+    if (booking.userId !== userId) {
+      throw new AppError(403, "FORBIDDEN", "You do not own this booking.");
+    }
+
+    if (booking.status === "CANCELLED") {
+      throw new AppError(400, "BOOKING_ALREADY_CANCELLED", "This booking is already cancelled.");
+    }
+
+    const event = await this.eventRepository.findById(booking.eventId);
+    if (event && event.dateTime <= this.clock.now()) {
+      throw new AppError(400, "EVENT_ALREADY_STARTED", "This event has already started.");
+    }
+
+    const cancelled = await this.bookingRepository.cancelWithSeatIncrement(
+      id,
+      booking.eventId,
+      booking.ticketCount,
+    );
+
+    if (!cancelled) {
+      throw new AppError(400, "BOOKING_ALREADY_CANCELLED", "This booking is already cancelled.");
+    }
+
+    return cancelled;
+  }
 }

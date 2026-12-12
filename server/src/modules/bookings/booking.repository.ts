@@ -28,4 +28,28 @@ export class BookingRepository {
   findByUserId(userId: string): Promise<Booking[]> {
     return this.prisma.booking.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
   }
+
+  findById(id: string): Promise<Booking | null> {
+    return this.prisma.booking.findUnique({ where: { id } });
+  }
+
+  async cancelWithSeatIncrement(id: string, eventId: string, ticketCount: number): Promise<Booking | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const cancelled = await tx.booking.updateMany({
+        where: { id, status: "CONFIRMED" },
+        data: { status: "CANCELLED" },
+      });
+
+      if (cancelled.count === 0) {
+        return null;
+      }
+
+      await tx.event.update({
+        where: { id: eventId },
+        data: { seatsAvailable: { increment: ticketCount } },
+      });
+
+      return tx.booking.findUniqueOrThrow({ where: { id } });
+    });
+  }
 }

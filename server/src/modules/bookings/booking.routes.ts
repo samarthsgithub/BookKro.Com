@@ -13,3 +13,4 @@ export const bookingController = new BookingController(bookingService);
 export const bookingsRouter = Router();
 
 bookingsRouter.get("/me", authenticate, bookingController.listMine);
+bookingsRouter.post("/:id/cancel", authenticate, bookingController.cancel);

@@ -26,4 +26,14 @@ export class BookingController {
       next(err);
     }
   };
+
+  cancel: RequestHandler = async (req, res, next) => {
+    try {
+      const { sub: userId } = (req as AuthenticatedRequest).user;
+      const booking = await this.bookingService.cancelBooking(String(req.params.id), userId);
+      res.status(200).json(booking);
+    } catch (err) {
+      next(err);
+    }
+  };
 }
