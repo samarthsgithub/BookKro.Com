@@ -26,4 +26,18 @@ describe('RegisterForm', () => {
     expect(authApi.register).toHaveBeenCalledWith({ email: 'new@example.com', password: 'Str0ng!Pass' });
     expect(await screen.findByText(/registration successful/i)).toBeInTheDocument();
   });
+
+  it('shows the server error message when registration fails', async () => {
+    vi.mocked(authApi.register).mockRejectedValue({
+      response: { data: { error: { code: 'EMAIL_ALREADY_REGISTERED', message: 'This email is already registered.' } } },
+    });
+    const user = userEvent.setup();
+    render(<RegisterForm />);
+
+    await user.type(screen.getByLabelText(/email/i), 'taken@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Str0ng!Pass');
+    await user.click(screen.getByRole('button', { name: /register/i }));
+
+    expect(await screen.findByText(/this email is already registered/i)).toBeInTheDocument();
+  });
 });
