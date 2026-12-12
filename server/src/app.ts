@@ -1,5 +1,6 @@
 import express from "express";
 import { prisma } from "./config/prisma";
+import { errorHandler } from "./middleware/error-handler";
 import { authRouter } from "./modules/auth/auth.routes";
 
 export const app = express();
@@ -12,3 +13,5 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+
+app.use(errorHandler);
