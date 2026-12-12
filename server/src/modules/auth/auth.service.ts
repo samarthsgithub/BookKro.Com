@@ -3,7 +3,7 @@ import { env } from "../../config/env";
 import { AppError } from "../../utils/app-error";
 import { Clock } from "../../utils/clock";
 import { hashPassword, verifyPassword } from "../../utils/password";
-import { generateRefreshToken, signAccessToken } from "../../utils/tokens";
+import { generateRefreshToken, hashRefreshToken, signAccessToken } from "../../utils/tokens";
 import { REFRESH_TOKEN_TTL_MS } from "./auth.constants";
 import { RefreshTokenRepository } from "./refresh-token.repository";
 import { UserRepository } from "./user.repository";
@@ -76,10 +76,32 @@ export class AuthService {
       throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password.");
     }
 
-    const accessToken = signAccessToken({ sub: user.id, role: user.role });
+    return this.issueTokenPair(user.id, user.role);
+  }
+
+  async refresh(rawToken: string): Promise<LoginResult> {
+    const tokenHash = hashRefreshToken(rawToken);
+    const stored = await this.refreshTokenRepository.findByHash(tokenHash);
+
+    if (!stored || stored.revoked || stored.expiresAt < this.clock.now()) {
+      throw new AppError(401, "INVALID_REFRESH_TOKEN", "Invalid or expired refresh token.");
+    }
+
+    await this.refreshTokenRepository.revoke(stored.id);
+
+    const user = await this.userRepository.findById(stored.userId);
+    if (!user) {
+      throw new AppError(401, "INVALID_REFRESH_TOKEN", "Invalid or expired refresh token.");
+    }
+
+    return this.issueTokenPair(user.id, user.role);
+  }
+
+  private async issueTokenPair(userId: string, role: Role): Promise<LoginResult> {
+    const accessToken = signAccessToken({ sub: userId, role });
     const { token: refreshToken, tokenHash } = generateRefreshToken();
     await this.refreshTokenRepository.create({
-      userId: user.id,
+      userId,
       tokenHash,
       expiresAt: new Date(this.clock.now().getTime() + REFRESH_TOKEN_TTL_MS),
     });

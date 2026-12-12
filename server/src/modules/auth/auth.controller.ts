@@ -1,13 +1,27 @@
-import { RequestHandler } from "express";
+import { CookieOptions, RequestHandler, Response } from "express";
 import { env } from "../../config/env";
+import { AppError } from "../../utils/app-error";
 import { REFRESH_TOKEN_TTL_MS } from "./auth.constants";
 import { AuthService } from "./auth.service";
 import { loginSchema, registerAdminSchema, registerSchema } from "./auth.validation";
 
 const REFRESH_TOKEN_COOKIE = "refreshToken";
 
+const REFRESH_TOKEN_COOKIE_OPTIONS: CookieOptions = {
+  httpOnly: true,
+  secure: env.NODE_ENV === "production",
+  sameSite: "strict",
+};
+
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  private setRefreshCookie(res: Response, token: string): void {
+    res.cookie(REFRESH_TOKEN_COOKIE, token, {
+      ...REFRESH_TOKEN_COOKIE_OPTIONS,
+      maxAge: REFRESH_TOKEN_TTL_MS,
+    });
+  }
 
   register: RequestHandler = async (req, res, next) => {
     try {
@@ -34,12 +48,23 @@ export class AuthController {
       const { email, password } = loginSchema.parse(req.body);
       const { accessToken, refreshToken } = await this.authService.login({ email, password });
 
-      res.cookie(REFRESH_TOKEN_COOKIE, refreshToken, {
-        httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "strict",
-        maxAge: REFRESH_TOKEN_TTL_MS,
-      });
+      this.setRefreshCookie(res, refreshToken);
+      res.status(200).json({ accessToken });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  refresh: RequestHandler = async (req, res, next) => {
+    try {
+      const incomingToken = req.cookies?.[REFRESH_TOKEN_COOKIE];
+      if (!incomingToken) {
+        throw new AppError(401, "INVALID_REFRESH_TOKEN", "Refresh token missing.");
+      }
+
+      const { accessToken, refreshToken } = await this.authService.refresh(incomingToken);
+
+      this.setRefreshCookie(res, refreshToken);
       res.status(200).json({ accessToken });
     } catch (err) {
       next(err);
