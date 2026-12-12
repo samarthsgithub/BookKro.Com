@@ -98,4 +98,27 @@ describe("GET /api/events", () => {
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0]).toMatchObject({ eventCode: "SOLDOUT-001", seatsAvailable: 0 });
   });
+
+  it("excludes soft-deleted events", async () => {
+    const token = await createUserToken();
+
+    await prisma.event.create({
+      data: {
+        eventCode: "DELETED-001",
+        name: "Deleted Concert",
+        venue: "City Arena",
+        category: "concert",
+        dateTime: new Date("2099-01-01T00:00:00.000Z"),
+        priceCents: 2500,
+        seatsAvailable: 100,
+        isDeleted: true,
+      },
+    });
+
+    const response = await request(app).get("/api/events").set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(0);
+    expect(response.body.total).toBe(0);
+  });
 });
