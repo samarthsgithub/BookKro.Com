@@ -45,10 +45,7 @@ export class EventService {
   }
 
   async updateEvent(id: string, input: UpdateEventInput): Promise<Event> {
-    const existing = await this.eventRepository.findById(id);
-    if (!existing) {
-      throw new AppError(404, "EVENT_NOT_FOUND", "Event not found.");
-    }
+    const existing = await this.findEventOrThrow(id);
 
     if (input.eventCode !== existing.eventCode) {
       const duplicate = await this.eventRepository.findByCode(input.eventCode);
@@ -68,20 +65,21 @@ export class EventService {
   }
 
   async deleteEvent(id: string): Promise<void> {
-    const existing = await this.eventRepository.findById(id);
-    if (!existing) {
-      throw new AppError(404, "EVENT_NOT_FOUND", "Event not found.");
-    }
-
+    await this.findEventOrThrow(id);
     await this.eventRepository.softDelete(id);
   }
 
   async addSeats(id: string, seats: number): Promise<Event> {
+    await this.findEventOrThrow(id);
+    return this.eventRepository.incrementSeats(id, seats);
+  }
+
+  private async findEventOrThrow(id: string): Promise<Event> {
     const existing = await this.eventRepository.findById(id);
     if (!existing) {
       throw new AppError(404, "EVENT_NOT_FOUND", "Event not found.");
     }
 
-    return this.eventRepository.incrementSeats(id, seats);
+    return existing;
   }
 }
