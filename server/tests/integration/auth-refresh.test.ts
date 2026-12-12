@@ -35,4 +35,21 @@ describe("POST /api/auth/refresh", () => {
     expect(rotatedRefreshCookie).toMatch(/HttpOnly/i);
     expect(rotatedRefreshCookie).not.toBe(originalRefreshCookie);
   });
+
+  it("rejects reuse of a rotated-out refresh token with 401", async () => {
+    const agent = request.agent(app);
+    const loginResponse = await agent.post("/api/auth/login").send({ email, password });
+    const originalRefreshCookie = loginResponse.headers["set-cookie"][0];
+
+    await agent.post("/api/auth/refresh");
+
+    const replayResponse = await request(app)
+      .post("/api/auth/refresh")
+      .set("Cookie", originalRefreshCookie);
+
+    expect(replayResponse.status).toBe(401);
+    expect(replayResponse.body).toMatchObject({
+      error: { code: "INVALID_REFRESH_TOKEN" },
+    });
+  });
 });
