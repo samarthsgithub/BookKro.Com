@@ -111,4 +111,37 @@ describe('EventList', () => {
     expect(eventsApi.searchEvents).not.toHaveBeenCalled();
     expect(eventsApi.listEvents).toHaveBeenCalledTimes(2);
   });
+
+  it('clears the filters and shows the unfiltered list when Clear is clicked', async () => {
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+    vi.mocked(eventsApi.searchEvents).mockResolvedValue({
+      events: [
+        {
+          id: '2',
+          eventCode: 'EVT2',
+          name: 'Jazz Night',
+          venue: 'Club',
+          category: 'Music',
+          dateTime: '2026-07-01T20:00:00.000Z',
+          priceCents: 1500,
+          seatsAvailable: 50,
+        },
+      ],
+      page: 1,
+      limit: 10,
+      total: 1,
+    });
+    const user = userEvent.setup();
+    render(<EventList />);
+    await screen.findByText(/no upcoming events/i);
+    await user.type(screen.getByLabelText(/name/i), 'Jazz');
+    await user.click(screen.getByRole('button', { name: /search/i }));
+    await screen.findByText('Jazz Night');
+
+    await user.click(screen.getByRole('button', { name: /clear/i }));
+
+    expect(screen.getByLabelText(/name/i)).toHaveValue('');
+    expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
+    expect(eventsApi.listEvents).toHaveBeenCalledTimes(2);
+  });
 });
