@@ -56,4 +56,16 @@ describe('EventList', () => {
 
     expect(await screen.findByText(/something went wrong on our end/i)).toBeInTheDocument();
   });
+
+  it('renders a filter form with labelled inputs and a search button', async () => {
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+
+    render(<EventList />);
+
+    expect(screen.getByLabelText(/name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/category/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/from/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/to/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /search/i })).toBeInTheDocument();
+  });
 });
