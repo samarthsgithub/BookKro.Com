@@ -101,4 +101,26 @@ describe("POST /api/bookings/:id/cancel", () => {
     expect(response.status).toBe(401);
     expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
+
+  it("never double-credits seats under concurrent cancel requests", async () => {
+    const token = await createUserToken("bookings-cancel-user@example.com");
+    const event = await createEvent({ seatsAvailable: 10 });
+    const booking = await createBooking(token, event.id, 3);
+
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        request(app).post(`/api/bookings/${booking.id}/cancel`).set("Authorization", `Bearer ${token}`),
+      ),
+    );
+
+    const succeeded = responses.filter((r) => r.status === 200);
+    const rejected = responses.filter((r) => r.status === 400);
+
+    expect(succeeded).toHaveLength(1);
+    expect(rejected).toHaveLength(4);
+    rejected.forEach((r) => expect(r.body).toMatchObject({ error: { code: "BOOKING_ALREADY_CANCELLED" } }));
+
+    const finalEvent = await prisma.event.findUnique({ where: { id: event.id } });
+    expect(finalEvent?.seatsAvailable).toBe(10);
+  });
 });
