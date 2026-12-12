@@ -25,4 +25,17 @@ describe("POST /api/auth/register-admin", () => {
     const stored = await prisma.user.findUnique({ where: { email: "admin@example.com" } });
     expect(stored?.role).toBe("ADMIN");
   });
+
+  it("rejects a wrong admin secret with 403", async () => {
+    const response = await request(app).post("/api/auth/register-admin").send({
+      email: "wrong-secret@example.com",
+      password: "Str0ng!Pass",
+      adminSecret: "not-the-right-secret",
+    });
+
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({
+      error: { code: "INVALID_ADMIN_SECRET" },
+    });
+  });
 });
