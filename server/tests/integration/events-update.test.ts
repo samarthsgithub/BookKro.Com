@@ -1,0 +1,57 @@
+import request from "supertest";
+import { app } from "../../src/app";
+import { prisma } from "../../src/config/prisma";
+import { createAdminToken } from "../helpers/auth-tokens";
+
+async function createEvent(overrides: Partial<Parameters<typeof prisma.event.create>[0]["data"]> = {}) {
+  return prisma.event.create({
+    data: {
+      eventCode: `EVT-${Math.random().toString(36).slice(2, 10)}`,
+      name: "Summer Concert",
+      venue: "City Arena",
+      category: "concert",
+      dateTime: new Date("2099-01-01T00:00:00.000Z"),
+      priceCents: 2500,
+      seatsAvailable: 100,
+      ...overrides,
+    },
+  });
+}
+
+describe("PUT /api/events/:id", () => {
+  afterEach(async () => {
+    await prisma.event.deleteMany();
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it("updates an event when called by an admin with a valid payload", async () => {
+    const token = await createAdminToken("events-update-admin@example.com");
+    const event = await createEvent();
+
+    const response = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventCode: event.eventCode,
+        name: "Updated Concert",
+        venue: "Updated Arena",
+        category: "music",
+        dateTime: "2099-02-01T00:00:00.000Z",
+        priceCents: 3000,
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: event.id,
+      name: "Updated Concert",
+      venue: "Updated Arena",
+      category: "music",
+      priceCents: 3000,
+      seatsAvailable: 100,
+    });
+  });
+});
