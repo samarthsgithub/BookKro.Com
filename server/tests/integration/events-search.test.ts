@@ -104,4 +104,20 @@ describe("GET /api/events/search", () => {
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0]).toMatchObject({ eventCode: "MID-PRICE" });
   });
+
+  it("combines multiple filters with AND semantics", async () => {
+    const token = await createUserToken("events-search-user@example.com");
+    await createEvent({ eventCode: "MATCH", category: "concert", priceCents: 2500 });
+    await createEvent({ eventCode: "WRONG-CATEGORY", category: "sports", priceCents: 2500 });
+    await createEvent({ eventCode: "WRONG-PRICE", category: "concert", priceCents: 9000 });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ category: "concert", priceMax: 5000 })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0]).toMatchObject({ eventCode: "MATCH" });
+  });
 });
