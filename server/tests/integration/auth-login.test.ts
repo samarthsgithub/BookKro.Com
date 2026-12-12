@@ -32,4 +32,15 @@ describe("POST /api/auth/login", () => {
     expect(refreshCookie).toBeDefined();
     expect(refreshCookie).toMatch(/HttpOnly/i);
   });
+
+  it("rejects a wrong password with 401 INVALID_CREDENTIALS", async () => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({ email, password: "WrongPass1!" });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({
+      error: { code: "INVALID_CREDENTIALS" },
+    });
+  });
 });
