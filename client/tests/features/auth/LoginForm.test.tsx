@@ -63,4 +63,18 @@ describe('LoginForm', () => {
     expect(await screen.findByText('Home')).toBeInTheDocument();
     expect(screen.getByText('abc123')).toBeInTheDocument();
   });
+
+  it('shows the server error message on wrong credentials', async () => {
+    vi.mocked(authApi.login).mockRejectedValue({
+      response: { data: { error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password.' } } },
+    });
+    const user = userEvent.setup();
+    renderLoginForm();
+
+    await user.type(screen.getByLabelText(/email/i), 'user@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'WrongPass1!');
+    await user.click(screen.getByRole('button', { name: /log in/i }));
+
+    expect(await screen.findByText(/invalid email or password/i)).toBeInTheDocument();
+  });
 });
