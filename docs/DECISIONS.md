@@ -70,3 +70,18 @@ originally in `CLAUDE.md`; that file's Stack section has been updated to match.
 
 Search filters (name, venue, category, date range, price range) are optional and combine with AND
 semantics, confirmed as proposed.
+
+## J. Frontend HTTP client
+> "Add axios"
+
+Axios instead of a plain `fetch` wrapper, for its interceptor support (attaching the access token to
+every request, centralizing 401/refresh handling, consistent error shaping). New dependency, chosen
+over no-dependency `fetch` for that ergonomics gain.
+
+## K. Frontend access token storage
+> "In-memory (React context only) (Recommended)"
+
+The access token lives only in React state via an auth context, never in `localStorage` or
+`sessionStorage`, so it isn't readable by an injected script. It doesn't survive a full page reload;
+on app load, the client calls `POST /api/auth/refresh` once (using the httpOnly refresh cookie) to
+silently re-establish a session if one exists.
