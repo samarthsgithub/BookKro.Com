@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import EventList from '../../../src/features/events/EventList';
 import * as eventsApi from '../../../src/features/events/events.api';
 
@@ -67,5 +68,35 @@ describe('EventList', () => {
     expect(screen.getByLabelText(/from/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/to/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /search/i })).toBeInTheDocument();
+  });
+
+  it('calls searchEvents with the entered filters and shows the results', async () => {
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+    vi.mocked(eventsApi.searchEvents).mockResolvedValue({
+      events: [
+        {
+          id: '2',
+          eventCode: 'EVT2',
+          name: 'Jazz Night',
+          venue: 'Club',
+          category: 'Music',
+          dateTime: '2026-07-01T20:00:00.000Z',
+          priceCents: 1500,
+          seatsAvailable: 50,
+        },
+      ],
+      page: 1,
+      limit: 10,
+      total: 1,
+    });
+    const user = userEvent.setup();
+    render(<EventList />);
+    await screen.findByText(/no upcoming events/i);
+
+    await user.type(screen.getByLabelText(/name/i), 'Jazz');
+    await user.click(screen.getByRole('button', { name: /search/i }));
+
+    expect(eventsApi.searchEvents).toHaveBeenCalledWith({ name: 'Jazz', category: '', dateFrom: '', dateTo: '' });
+    expect(await screen.findByText('Jazz Night')).toBeInTheDocument();
   });
 });
