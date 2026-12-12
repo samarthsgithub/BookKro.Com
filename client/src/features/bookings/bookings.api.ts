@@ -17,3 +17,8 @@ export async function listMyBookings(): Promise<ListMyBookingsResult> {
   const { data } = await httpClient.get<ListMyBookingsResult>('/bookings/me');
   return data;
 }
+
+export async function cancelBooking(id: string): Promise<Booking> {
+  const { data } = await httpClient.post<Booking>(`/bookings/${id}/cancel`);
+  return data;
+}
