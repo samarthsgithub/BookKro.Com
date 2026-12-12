@@ -10,6 +10,7 @@ function EventCard({ event }: { event: Event }) {
   const [ticketCount, setTicketCount] = useState(1);
   const [bookedCount, setBookedCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isBooking, setIsBooking] = useState(false);
 
   const isSoldOut = event.seatsAvailable <= 0;
   const hasStarted = new Date(event.dateTime) <= new Date();
@@ -17,11 +18,14 @@ function EventCard({ event }: { event: Event }) {
 
   async function handleBook() {
     setError(null);
+    setIsBooking(true);
     try {
       const booking = await bookEvent(event.id, ticketCount);
       setBookedCount(booking.ticketCount);
     } catch (err) {
       setError(getErrorMessage(err));
+    } finally {
+      setIsBooking(false);
     }
   }
 
@@ -41,8 +45,8 @@ function EventCard({ event }: { event: Event }) {
         onChange={(e) => setTicketCount(Number(e.target.value))}
       />
 
-      <button type="button" disabled={Boolean(disabledReason)} onClick={handleBook}>
-        Book
+      <button type="button" disabled={Boolean(disabledReason) || isBooking} onClick={handleBook}>
+        {isBooking ? 'Booking...' : 'Book'}
       </button>
       {disabledReason && <p>{disabledReason}</p>}
       {bookedCount !== null && <p>Booked {bookedCount} ticket(s).</p>}
