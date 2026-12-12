@@ -17,6 +17,18 @@ async function createAdminToken(): Promise<string> {
   return signAccessToken({ sub: user.id, role: user.role });
 }
 
+async function createUserToken(): Promise<string> {
+  const user = await prisma.user.create({
+    data: {
+      email: "event-user@example.com",
+      passwordHash: await hashPassword("Str0ng!Pass"),
+      role: Role.USER,
+    },
+  });
+
+  return signAccessToken({ sub: user.id, role: user.role });
+}
+
 describe("POST /api/events", () => {
   afterEach(async () => {
     await prisma.event.deleteMany();
@@ -97,6 +109,28 @@ describe("POST /api/events", () => {
     expect(response.status).toBe(409);
     expect(response.body).toMatchObject({
       error: { code: "EVENT_CODE_ALREADY_EXISTS" },
+    });
+  });
+
+  it("rejects a non-admin user with 403", async () => {
+    const token = await createUserToken();
+
+    const response = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventCode: "CONCERT-002",
+        name: "Summer Concert",
+        venue: "City Arena",
+        category: "concert",
+        dateTime: "2027-06-01T18:00:00.000Z",
+        priceCents: 2500,
+        seats: 100,
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({
+      error: { code: "FORBIDDEN" },
     });
   });
 });
