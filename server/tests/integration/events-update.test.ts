@@ -2,21 +2,7 @@ import request from "supertest";
 import { app } from "../../src/app";
 import { prisma } from "../../src/config/prisma";
 import { createAdminToken, createUserToken } from "../helpers/auth-tokens";
-
-async function createEvent(overrides: Partial<Parameters<typeof prisma.event.create>[0]["data"]> = {}) {
-  return prisma.event.create({
-    data: {
-      eventCode: `EVT-${Math.random().toString(36).slice(2, 10)}`,
-      name: "Summer Concert",
-      venue: "City Arena",
-      category: "concert",
-      dateTime: new Date("2099-01-01T00:00:00.000Z"),
-      priceCents: 2500,
-      seatsAvailable: 100,
-      ...overrides,
-    },
-  });
-}
+import { createEvent } from "../helpers/create-event";
 
 describe("PUT /api/events/:id", () => {
   afterEach(async () => {
