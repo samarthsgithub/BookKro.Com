@@ -1,4 +1,4 @@
-import { CookieOptions, RequestHandler, Response } from "express";
+import { CookieOptions, Request, RequestHandler, Response } from "express";
 import { env } from "../../config/env";
 import { AppError } from "../../utils/app-error";
 import { REFRESH_TOKEN_TTL_MS } from "./auth.constants";
@@ -21,6 +21,10 @@ export class AuthController {
       ...REFRESH_TOKEN_COOKIE_OPTIONS,
       maxAge: REFRESH_TOKEN_TTL_MS,
     });
+  }
+
+  private getRefreshCookie(req: Request): string | undefined {
+    return req.cookies?.[REFRESH_TOKEN_COOKIE];
   }
 
   register: RequestHandler = async (req, res, next) => {
@@ -57,7 +61,7 @@ export class AuthController {
 
   refresh: RequestHandler = async (req, res, next) => {
     try {
-      const incomingToken = req.cookies?.[REFRESH_TOKEN_COOKIE];
+      const incomingToken = this.getRefreshCookie(req);
       if (!incomingToken) {
         throw new AppError(401, "INVALID_REFRESH_TOKEN", "Refresh token missing.");
       }
@@ -73,7 +77,7 @@ export class AuthController {
 
   logout: RequestHandler = async (req, res, next) => {
     try {
-      const incomingToken = req.cookies?.[REFRESH_TOKEN_COOKIE];
+      const incomingToken = this.getRefreshCookie(req);
       if (incomingToken) {
         await this.authService.logout(incomingToken);
       }
