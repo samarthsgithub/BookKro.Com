@@ -1,7 +1,7 @@
 import request from "supertest";
 import { app } from "../../src/app";
 import { prisma } from "../../src/config/prisma";
-import { createAdminToken } from "../helpers/auth-tokens";
+import { createAdminToken, createUserToken } from "../helpers/auth-tokens";
 
 async function createEvent(overrides: Partial<Parameters<typeof prisma.event.create>[0]["data"]> = {}) {
   return prisma.event.create({
@@ -93,5 +93,25 @@ describe("PUT /api/events/:id", () => {
 
     expect(response.status).toBe(409);
     expect(response.body).toMatchObject({ error: { code: "EVENT_CODE_ALREADY_EXISTS" } });
+  });
+
+  it("rejects a non-admin user with 403", async () => {
+    const token = await createUserToken("events-update-user@example.com");
+    const event = await createEvent();
+
+    const response = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventCode: event.eventCode,
+        name: "Updated Concert",
+        venue: "Updated Arena",
+        category: "music",
+        dateTime: "2099-02-01T00:00:00.000Z",
+        priceCents: 3000,
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
 });
