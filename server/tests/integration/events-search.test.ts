@@ -132,4 +132,20 @@ describe("GET /api/events/search", () => {
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
   });
+
+  it("treats an underscore in name as literal, not a SQL single-char wildcard", async () => {
+    const token = await createUserToken("events-search-user@example.com");
+    // Unescaped, "A_C" would match "ABC" too, since "_" matches any single character in LIKE/ILIKE.
+    await createEvent({ eventCode: "LITERAL", name: "A_C Party" });
+    await createEvent({ eventCode: "OTHER", name: "ABC Party" });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ name: "A_C" })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0]).toMatchObject({ eventCode: "LITERAL" });
+  });
 });
