@@ -94,4 +94,13 @@ describe("POST /api/events/:id/book", () => {
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ error: { code: "EVENT_NOT_FOUND" } });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const event = await createEvent();
+
+    const response = await request(app).post(`/api/events/${event.id}/book`).send({ ticketCount: 1 });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
