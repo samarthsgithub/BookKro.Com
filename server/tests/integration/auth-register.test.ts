@@ -48,4 +48,21 @@ describe("POST /api/auth/register", () => {
       error: { code: "VALIDATION_ERROR" },
     });
   });
+
+  it.each([
+    ["too short", "Sh0rt!"],
+    ["no digit", "NoDigitsHere!"],
+    ["no symbol", "NoSymbol123"],
+    ["no uppercase", "no-upper-123"],
+    ["no lowercase", "NO-LOWER-123"],
+  ])("rejects a password that is %s with 400", async (_label, password) => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({ email: "weakpass@example.com", password });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
+  });
 });
