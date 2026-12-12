@@ -54,4 +54,13 @@ describe("POST /api/auth/login", () => {
       error: { code: "INVALID_CREDENTIALS" },
     });
   });
+
+  it("rejects a request missing the password with 400", async () => {
+    const response = await request(app).post("/api/auth/login").send({ email });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
+  });
 });
