@@ -1,0 +1,25 @@
+import request from "supertest";
+import { app } from "../../src/app";
+import { prisma } from "../../src/config/prisma";
+
+describe("POST /api/auth/register", () => {
+  afterEach(async () => {
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it("creates a user and returns 201 with id and email, never the password hash", async () => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({ email: "ada@example.com", password: "Str0ng!Pass" });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ email: "ada@example.com" });
+    expect(response.body.id).toEqual(expect.any(String));
+    expect(response.body).not.toHaveProperty("passwordHash");
+    expect(response.body).not.toHaveProperty("password");
+  });
+});
