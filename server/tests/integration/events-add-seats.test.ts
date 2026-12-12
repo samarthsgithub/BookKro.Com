@@ -69,4 +69,13 @@ describe("POST /api/events/:id/add-seats", () => {
     expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const event = await createEvent();
+
+    const response = await request(app).post(`/api/events/${event.id}/add-seats`).send({ seats: 5 });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
