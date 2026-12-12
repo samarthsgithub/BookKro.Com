@@ -172,4 +172,11 @@ describe("GET /api/events/search", () => {
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0]).toMatchObject({ eventCode: "SEARCH-PAGE-002" });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const response = await request(app).get("/api/events/search");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
