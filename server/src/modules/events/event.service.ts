@@ -1,7 +1,7 @@
 import { Event } from "../../../generated/prisma/client";
 import { AppError } from "../../utils/app-error";
 import { Clock } from "../../utils/clock";
-import { CreateEventInput } from "./event.validation";
+import { CreateEventInput, SearchEventsQuery } from "./event.validation";
 import { EventRepository } from "./event.repository";
 
 export class EventService {
@@ -30,6 +30,16 @@ export class EventService {
   async listUpcoming(page: number, limit: number): Promise<{ events: Event[]; page: number; limit: number; total: number }> {
     const skip = (page - 1) * limit;
     const { events, total } = await this.eventRepository.findUpcoming(this.clock.now(), skip, limit);
+
+    return { events, page, limit, total };
+  }
+
+  async searchEvents(
+    query: SearchEventsQuery,
+  ): Promise<{ events: Event[]; page: number; limit: number; total: number }> {
+    const { page, limit, ...filters } = query;
+    const skip = (page - 1) * limit;
+    const { events, total } = await this.eventRepository.search(filters, this.clock.now(), skip, limit);
 
     return { events, page, limit, total };
   }

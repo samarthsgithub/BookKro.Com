@@ -14,3 +14,4 @@ export const eventsRouter = Router();
 
 eventsRouter.post("/", authenticate, requireAdmin, eventController.create);
 eventsRouter.get("/", authenticate, eventController.list);
+eventsRouter.get("/search", authenticate, eventController.search);

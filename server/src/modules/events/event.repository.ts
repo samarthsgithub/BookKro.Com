@@ -1,4 +1,8 @@
-import { Event, PrismaClient } from "../../../generated/prisma/client";
+import { Event, Prisma, PrismaClient } from "../../../generated/prisma/client";
+
+export interface EventSearchFilters {
+  category?: string;
+}
 
 export class EventRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -21,6 +25,26 @@ export class EventRepository {
 
   async findUpcoming(after: Date, skip: number, take: number): Promise<{ events: Event[]; total: number }> {
     const where = { isDeleted: false, dateTime: { gte: after } };
+
+    const [events, total] = await Promise.all([
+      this.prisma.event.findMany({ where, orderBy: { dateTime: "asc" }, skip, take }),
+      this.prisma.event.count({ where }),
+    ]);
+
+    return { events, total };
+  }
+
+  async search(
+    filters: EventSearchFilters,
+    after: Date,
+    skip: number,
+    take: number,
+  ): Promise<{ events: Event[]; total: number }> {
+    const where: Prisma.EventWhereInput = {
+      isDeleted: false,
+      dateTime: { gte: after },
+      ...(filters.category ? { category: filters.category } : {}),
+    };
 
     const [events, total] = await Promise.all([
       this.prisma.event.findMany({ where, orderBy: { dateTime: "asc" }, skip, take }),

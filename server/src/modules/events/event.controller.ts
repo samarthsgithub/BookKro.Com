@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { EventService } from "./event.service";
-import { createEventSchema, listEventsQuerySchema } from "./event.validation";
+import { createEventSchema, listEventsQuerySchema, searchEventsQuerySchema } from "./event.validation";
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -19,6 +19,16 @@ export class EventController {
     try {
       const { page, limit } = listEventsQuerySchema.parse(req.query);
       const result = await this.eventService.listUpcoming(page, limit);
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  search: RequestHandler = async (req, res, next) => {
+    try {
+      const query = searchEventsQuerySchema.parse(req.query);
+      const result = await this.eventService.searchEvents(query);
       res.status(200).json(result);
     } catch (err) {
       next(err);
