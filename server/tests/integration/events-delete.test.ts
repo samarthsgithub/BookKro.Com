@@ -61,4 +61,17 @@ describe("DELETE /api/events/:id", () => {
     expect(response.status).toBe(401);
     expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
+
+  it("removes the event from GET /api/events after deletion", async () => {
+    const token = await createAdminToken("events-delete-admin@example.com");
+    const event = await createEvent();
+
+    await request(app).delete(`/api/events/${event.id}`).set("Authorization", `Bearer ${token}`);
+
+    const response = await request(app).get("/api/events").set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(0);
+    expect(response.body.total).toBe(0);
+  });
 });
