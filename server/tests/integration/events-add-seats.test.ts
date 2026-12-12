@@ -44,4 +44,16 @@ describe("POST /api/events/:id/add-seats", () => {
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
   });
+
+  it("returns 404 for an unknown event id", async () => {
+    const token = await createAdminToken("events-add-seats-admin@example.com");
+
+    const response = await request(app)
+      .post("/api/events/00000000-0000-0000-0000-000000000000/add-seats")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ seats: 5 });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toMatchObject({ error: { code: "EVENT_NOT_FOUND" } });
+  });
 });
