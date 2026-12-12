@@ -88,4 +88,20 @@ describe("GET /api/events/search", () => {
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0]).toMatchObject({ eventCode: "MID" });
   });
+
+  it("filters by priceMin/priceMax range", async () => {
+    const token = await createUserToken("events-search-user@example.com");
+    await createEvent({ eventCode: "CHEAP", priceCents: 500 });
+    await createEvent({ eventCode: "MID-PRICE", priceCents: 2500 });
+    await createEvent({ eventCode: "PRICEY", priceCents: 9000 });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ priceMin: 1000, priceMax: 5000 })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0]).toMatchObject({ eventCode: "MID-PRICE" });
+  });
 });
