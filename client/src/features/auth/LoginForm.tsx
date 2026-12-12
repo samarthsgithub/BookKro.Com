@@ -7,17 +7,20 @@ function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setIsSubmitting(true);
     try {
       await login(email, password);
       navigate('/');
     } catch (err) {
       setError(getErrorMessage(err));
+      setIsSubmitting(false);
     }
   }
 
@@ -39,7 +42,9 @@ function LoginForm() {
         onChange={(event) => setPassword(event.target.value)}
       />
 
-      <button type="submit">Log in</button>
+      <button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Logging in...' : 'Log in'}
+      </button>
 
       {error && <p role="alert">{error}</p>}
     </form>
