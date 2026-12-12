@@ -181,7 +181,7 @@ Checked off as each slice's test/feat/refactor commits land.
 - [x] 11. Book tickets — happy path (seats decrement, booking stored); invalid ticket count; oversell rejection; past-event rejection; concurrency test (parallel requests, no oversell) last.
 - [x] 12. Add seats (admin) — happy path, validation, non-admin.
 - [x] 13. My bookings — returns own only.
-- [ ] 14. Cancel booking — happy path (seats restored); non-owner rejection; double-cancel rejection; after-event-start rejection; concurrency test (parallel cancel, no double-credit).
+- [x] 14. Cancel booking — happy path (seats restored); non-owner rejection; double-cancel rejection; after-event-start rejection; concurrency test (parallel cancel, no double-credit).
 - [ ] 15. Frontend slices (one behaviour at a time, same rhythm): register/login forms → event list → search/filter → booking flow → my bookings/cancel → admin CRUD forms + add-seats.
 
 ## Open items to revisit if they come up
