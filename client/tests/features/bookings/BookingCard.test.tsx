@@ -51,4 +51,20 @@ describe('BookingCard', () => {
 
     expect(await screen.findByText(/this event has already started/i)).toBeInTheDocument();
   });
+
+  it('disables the Cancel button and shows a loading state while cancelling', async () => {
+    let resolveCancel!: (value: Booking) => void;
+    vi.mocked(bookingsApi.cancelBooking).mockImplementation(
+      () => new Promise((resolve) => { resolveCancel = resolve; }),
+    );
+    const user = userEvent.setup();
+    render(<BookingCard booking={baseBooking} />);
+
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+
+    expect(screen.getByRole('button', { name: /cancelling/i })).toBeDisabled();
+
+    resolveCancel({ ...baseBooking, status: 'CANCELLED' });
+    expect(await screen.findByText(/cancelled/i)).toBeInTheDocument();
+  });
 });
