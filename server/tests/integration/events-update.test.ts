@@ -130,4 +130,23 @@ describe("PUT /api/events/:id", () => {
     expect(response.status).toBe(401);
     expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
+
+  it("rejects a payload missing required fields with 400", async () => {
+    const token = await createAdminToken("events-update-admin@example.com");
+    const event = await createEvent();
+
+    const response = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventCode: event.eventCode,
+        venue: "Updated Arena",
+        category: "music",
+        dateTime: "2099-02-01T00:00:00.000Z",
+        priceCents: 3000,
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+  });
 });
