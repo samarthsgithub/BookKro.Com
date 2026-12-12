@@ -74,4 +74,29 @@ describe("POST /api/events", () => {
       error: { code: "VALIDATION_ERROR" },
     });
   });
+
+  it("rejects a duplicate eventCode with 409", async () => {
+    const token = await createAdminToken();
+    const payload = {
+      eventCode: "CONCERT-001",
+      name: "Summer Concert",
+      venue: "City Arena",
+      category: "concert",
+      dateTime: "2027-06-01T18:00:00.000Z",
+      priceCents: 2500,
+      seats: 100,
+    };
+
+    await request(app).post("/api/events").set("Authorization", `Bearer ${token}`).send(payload);
+
+    const response = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ...payload, name: "Another Concert" });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({
+      error: { code: "EVENT_CODE_ALREADY_EXISTS" },
+    });
+  });
 });
