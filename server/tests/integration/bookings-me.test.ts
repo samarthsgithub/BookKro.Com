@@ -2,6 +2,7 @@ import request from "supertest";
 import { app } from "../../src/app";
 import { prisma } from "../../src/config/prisma";
 import { createUserToken } from "../helpers/auth-tokens";
+import { createEvent } from "../helpers/create-event";
 
 describe("GET /api/bookings/me", () => {
   afterEach(async () => {
@@ -21,5 +22,26 @@ describe("GET /api/bookings/me", () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ bookings: [] });
+  });
+
+  it("returns the authenticated user's bookings", async () => {
+    const token = await createUserToken("bookings-me-user@example.com");
+    const event = await createEvent({ priceCents: 2000 });
+
+    await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 2 });
+
+    const response = await request(app).get("/api/bookings/me").set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.bookings).toHaveLength(1);
+    expect(response.body.bookings[0]).toMatchObject({
+      eventId: event.id,
+      ticketCount: 2,
+      totalPriceCents: 4000,
+      status: "CONFIRMED",
+    });
   });
 });
