@@ -60,4 +60,11 @@ describe("GET /api/bookings/me", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ bookings: [] });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const response = await request(app).get("/api/bookings/me");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
