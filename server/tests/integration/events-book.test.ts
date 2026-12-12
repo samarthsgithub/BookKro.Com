@@ -64,4 +64,22 @@ describe("POST /api/events/:id/book", () => {
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ error: { code: "EVENT_ALREADY_STARTED" } });
   });
+
+  it.each([
+    ["zero", 0],
+    ["negative", -1],
+    ["non-integer", 1.5],
+    ["a string", "2"],
+  ])("rejects a ticketCount that is %s with 400", async (_label, ticketCount) => {
+    const token = await createUserToken("events-book-user@example.com");
+    const event = await createEvent();
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+  });
 });
