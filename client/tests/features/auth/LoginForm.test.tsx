@@ -1,5 +1,45 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import LoginForm from '../../../src/features/auth/LoginForm';
+import { AuthProvider, useAuth } from '../../../src/features/auth/AuthContext';
+import * as authApi from '../../../src/features/auth/auth.api';
+
+vi.mock('../../../src/features/auth/auth.api');
+
+function AuthProbe() {
+  const { accessToken } = useAuth();
+  return <p>{accessToken ?? 'none'}</p>;
+}
+
+function renderLoginForm() {
+  return render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={['/login']}>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <>
+                <LoginForm />
+                <AuthProbe />
+              </>
+            }
+          />
+          <Route
+            path="/"
+            element={
+              <>
+                <p>Home</p>
+                <AuthProbe />
+              </>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>,
+  );
+}
 
 describe('LoginForm', () => {
   it('renders labelled email and password fields and a submit button', () => {
@@ -8,5 +48,19 @@ describe('LoginForm', () => {
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /log in/i })).toBeInTheDocument();
+  });
+
+  it('logs in, stores the access token, and navigates away from login', async () => {
+    vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });
+    const user = userEvent.setup();
+    renderLoginForm();
+
+    await user.type(screen.getByLabelText(/email/i), 'user@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Str0ng!Pass');
+    await user.click(screen.getByRole('button', { name: /log in/i }));
+
+    expect(authApi.login).toHaveBeenCalledWith({ email: 'user@example.com', password: 'Str0ng!Pass' });
+    expect(await screen.findByText('Home')).toBeInTheDocument();
+    expect(screen.getByText('abc123')).toBeInTheDocument();
   });
 });
