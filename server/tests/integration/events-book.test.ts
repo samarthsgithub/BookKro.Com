@@ -103,4 +103,31 @@ describe("POST /api/events/:id/book", () => {
     expect(response.status).toBe(401);
     expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
+
+  it("never oversells seats under concurrent booking requests", async () => {
+    const token = await createUserToken("events-book-user@example.com");
+    const event = await createEvent({ seatsAvailable: 5 });
+
+    const responses = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set("Authorization", `Bearer ${token}`)
+          .send({ ticketCount: 1 }),
+      ),
+    );
+
+    const succeeded = responses.filter((r) => r.status === 201);
+    const rejected = responses.filter((r) => r.status === 400);
+
+    expect(succeeded).toHaveLength(5);
+    expect(rejected).toHaveLength(5);
+    rejected.forEach((r) => expect(r.body).toMatchObject({ error: { code: "INSUFFICIENT_SEATS" } }));
+
+    const finalEvent = await prisma.event.findUnique({ where: { id: event.id } });
+    expect(finalEvent?.seatsAvailable).toBe(0);
+
+    const bookingCount = await prisma.booking.count({ where: { eventId: event.id } });
+    expect(bookingCount).toBe(5);
+  });
 });
