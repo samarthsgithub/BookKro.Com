@@ -12,7 +12,22 @@ function EventList() {
     return <p>Loading events...</p>;
   }
 
-  return null;
+  return (
+    <ul>
+      {events.map((event) => (
+        <li key={event.id}>
+          <h2>{event.name}</h2>
+          <p>{event.venue}</p>
+          <p>{new Date(event.dateTime).toLocaleString()}</p>
+          <p>{formatPrice(event.priceCents)}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function formatPrice(priceCents: number): string {
+  return `$${(priceCents / 100).toFixed(2)}`;
 }
 
 export default EventList;
