@@ -43,4 +43,15 @@ describe("POST /api/auth/login", () => {
       error: { code: "INVALID_CREDENTIALS" },
     });
   });
+
+  it("rejects an unknown email with the same 401 INVALID_CREDENTIALS", async () => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "nobody@example.com", password });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({
+      error: { code: "INVALID_CREDENTIALS" },
+    });
+  });
 });
