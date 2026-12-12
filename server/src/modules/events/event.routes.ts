@@ -25,3 +25,4 @@ eventsRouter.get("/search", authenticate, eventController.search);
 eventsRouter.put("/:id", authenticate, requireAdmin, eventController.update);
 eventsRouter.delete("/:id", authenticate, requireAdmin, eventController.delete);
 eventsRouter.post("/:id/book", authenticate, bookingController.book);
+eventsRouter.post("/:id/add-seats", authenticate, requireAdmin, eventController.addSeats);

@@ -75,4 +75,13 @@ export class EventService {
 
     await this.eventRepository.softDelete(id);
   }
+
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const existing = await this.eventRepository.findById(id);
+    if (!existing) {
+      throw new AppError(404, "EVENT_NOT_FOUND", "Event not found.");
+    }
+
+    return this.eventRepository.incrementSeats(id, seats);
+  }
 }

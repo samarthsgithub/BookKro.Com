@@ -1,6 +1,12 @@
 import { RequestHandler } from "express";
 import { EventService } from "./event.service";
-import { createEventSchema, listEventsQuerySchema, searchEventsQuerySchema, updateEventSchema } from "./event.validation";
+import {
+  addSeatsSchema,
+  createEventSchema,
+  listEventsQuerySchema,
+  searchEventsQuerySchema,
+  updateEventSchema,
+} from "./event.validation";
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -49,6 +55,16 @@ export class EventController {
     try {
       await this.eventService.deleteEvent(String(req.params.id));
       res.status(200).json({ message: "Event deleted." });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  addSeats: RequestHandler = async (req, res, next) => {
+    try {
+      const { seats } = addSeatsSchema.parse(req.body);
+      const event = await this.eventService.addSeats(String(req.params.id), seats);
+      res.status(200).json(event);
     } catch (err) {
       next(err);
     }

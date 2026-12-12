@@ -45,6 +45,10 @@ export class EventRepository {
     return this.prisma.event.update({ where: { id }, data: { isDeleted: true } });
   }
 
+  incrementSeats(id: string, seats: number): Promise<Event> {
+    return this.prisma.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
+  }
+
   findUpcoming(after: Date, skip: number, take: number): Promise<{ events: Event[]; total: number }> {
     return this.search({}, after, skip, take);
   }
