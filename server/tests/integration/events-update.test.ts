@@ -73,4 +73,25 @@ describe("PUT /api/events/:id", () => {
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ error: { code: "EVENT_NOT_FOUND" } });
   });
+
+  it("rejects changing eventCode to one used by a different event with 409", async () => {
+    const token = await createAdminToken("events-update-admin@example.com");
+    const other = await createEvent({ eventCode: "TAKEN-CODE" });
+    const event = await createEvent();
+
+    const response = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventCode: other.eventCode,
+        name: "Updated Concert",
+        venue: "Updated Arena",
+        category: "music",
+        dateTime: "2099-02-01T00:00:00.000Z",
+        priceCents: 3000,
+      });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({ error: { code: "EVENT_CODE_ALREADY_EXISTS" } });
+  });
 });
