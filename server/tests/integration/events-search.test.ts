@@ -57,4 +57,19 @@ describe("GET /api/events/search", () => {
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0]).toMatchObject({ name: "Summer Jazz Festival" });
   });
+
+  it("filters by venue, case-insensitive partial match", async () => {
+    const token = await createUserToken("events-search-user@example.com");
+    await createEvent({ venue: "Downtown Stadium" });
+    await createEvent({ venue: "City Arena" });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ venue: "stadium" })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0]).toMatchObject({ venue: "Downtown Stadium" });
+  });
 });
