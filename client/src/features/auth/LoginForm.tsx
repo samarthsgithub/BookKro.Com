@@ -1,17 +1,24 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getErrorMessage } from '../../lib/errors';
 import { useAuth } from './AuthContext';
 
 function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await login(email, password);
-    navigate('/');
+    setError(null);
+    try {
+      await login(email, password);
+      navigate('/');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   }
 
   return (
@@ -33,6 +40,8 @@ function LoginForm() {
       />
 
       <button type="submit">Log in</button>
+
+      {error && <p role="alert">{error}</p>}
     </form>
   );
 }
