@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import EventCard from '../../../src/features/events/EventCard';
+import * as eventsApi from '../../../src/features/events/events.api';
 import type { Event } from '../../../src/features/events/events.api';
 
 vi.mock('../../../src/features/events/events.api');
@@ -35,5 +37,23 @@ describe('EventCard', () => {
 
     expect(screen.getByRole('button', { name: /book/i })).toBeDisabled();
     expect(screen.getByText(/already started/i)).toBeInTheDocument();
+  });
+
+  it('books the entered ticket count and shows a success message', async () => {
+    vi.mocked(eventsApi.bookEvent).mockResolvedValue({
+      id: 'b1',
+      ticketCount: 2,
+      totalPriceCents: 5000,
+      status: 'CONFIRMED',
+    });
+    const user = userEvent.setup();
+    render(<EventCard event={baseEvent} />);
+
+    await user.clear(screen.getByLabelText(/ticket/i));
+    await user.type(screen.getByLabelText(/ticket/i), '2');
+    await user.click(screen.getByRole('button', { name: /book/i }));
+
+    expect(eventsApi.bookEvent).toHaveBeenCalledWith('1', 2);
+    expect(await screen.findByText(/booked/i)).toBeInTheDocument();
   });
 });
