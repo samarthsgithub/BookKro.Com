@@ -4,6 +4,7 @@ import { escapeLikePattern } from "../../utils/escape-like";
 export interface EventSearchFilters {
   category?: string;
   name?: string;
+  venue?: string;
 }
 
 export class EventRepository {
@@ -47,6 +48,7 @@ export class EventRepository {
       dateTime: { gte: after },
       ...(filters.category ? { category: filters.category } : {}),
       ...(filters.name ? { name: { contains: escapeLikePattern(filters.name), mode: "insensitive" } } : {}),
+      ...(filters.venue ? { venue: { contains: escapeLikePattern(filters.venue), mode: "insensitive" } } : {}),
     };
 
     const [events, total] = await Promise.all([
