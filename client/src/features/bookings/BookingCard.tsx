@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { getErrorMessage } from '../../lib/errors';
+import { formatPrice } from '../../lib/formatPrice';
 import { cancelBooking, type Booking } from './bookings.api';
-
-function formatPrice(priceCents: number): string {
-  return `$${(priceCents / 100).toFixed(2)}`;
-}
 
 function BookingCard({ booking }: { booking: Booking }) {
   const [status, setStatus] = useState(booking.status);

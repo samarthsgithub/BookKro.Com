@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { getErrorMessage } from '../../lib/errors';
+import { formatPrice } from '../../lib/formatPrice';
 import { bookEvent, type Event } from './events.api';
-
-function formatPrice(priceCents: number): string {
-  return `$${(priceCents / 100).toFixed(2)}`;
-}
 
 function EventCard({ event }: { event: Event }) {
   const [ticketCount, setTicketCount] = useState(1);
