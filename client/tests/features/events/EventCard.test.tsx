@@ -68,4 +68,20 @@ describe('EventCard', () => {
 
     expect(await screen.findByText(/not enough seats available/i)).toBeInTheDocument();
   });
+
+  it('disables the Book button and shows a loading state while booking', async () => {
+    let resolveBook!: (value: eventsApi.Booking) => void;
+    vi.mocked(eventsApi.bookEvent).mockImplementation(
+      () => new Promise((resolve) => { resolveBook = resolve; }),
+    );
+    const user = userEvent.setup();
+    render(<EventCard event={baseEvent} />);
+
+    await user.click(screen.getByRole('button', { name: /book/i }));
+
+    expect(screen.getByRole('button', { name: /booking/i })).toBeDisabled();
+
+    resolveBook({ id: 'b1', ticketCount: 1, totalPriceCents: 2500, status: 'CONFIRMED' });
+    expect(await screen.findByText(/booked/i)).toBeInTheDocument();
+  });
 });
