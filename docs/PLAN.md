@@ -176,7 +176,7 @@ Checked off as each slice's test/feat/refactor commits land.
 - [x] 6. Create event (admin) — happy path, validation, duplicate code, non-admin rejection.
 - [x] 7. List events — only upcoming (incl. sold-out), pagination, empty list.
 - [x] 8. Search events — one filter at a time, then combined, pagination.
-- [ ] 9. Update event — happy path, 404, duplicate code conflict, non-admin.
+- [x] 9. Update event — happy path, 404, duplicate code conflict, non-admin.
 - [ ] 10. Delete event — happy path (soft delete), 404, non-admin, confirms bookings/history survive.
 - [ ] 11. Book tickets — happy path (seats decrement, booking stored); invalid ticket count; oversell rejection; past-event rejection; concurrency test (parallel requests, no oversell) last.
 - [ ] 12. Add seats (admin) — happy path, validation, non-admin.
