@@ -1,7 +1,7 @@
 import request from "supertest";
 import { app } from "../../src/app";
 import { prisma } from "../../src/config/prisma";
-import { createAdminToken } from "../helpers/auth-tokens";
+import { createAdminToken, createUserToken } from "../helpers/auth-tokens";
 import { createEvent } from "../helpers/create-event";
 
 describe("DELETE /api/events/:id", () => {
@@ -39,5 +39,17 @@ describe("DELETE /api/events/:id", () => {
 
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ error: { code: "EVENT_NOT_FOUND" } });
+  });
+
+  it("rejects a non-admin user with 403", async () => {
+    const token = await createUserToken("events-delete-user@example.com");
+    const event = await createEvent();
+
+    const response = await request(app)
+      .delete(`/api/events/${event.id}`)
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
 });
