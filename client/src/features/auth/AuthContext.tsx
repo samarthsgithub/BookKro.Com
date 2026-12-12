@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { login as loginApi } from './auth.api';
+import { setAccessToken as setHttpClientAccessToken } from '../../lib/httpClient';
 
 interface AuthContextValue {
   accessToken: string | null;
@@ -14,6 +15,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function login(email: string, password: string) {
     const result = await loginApi({ email, password });
     setAccessToken(result.accessToken);
+    setHttpClientAccessToken(result.accessToken);
   }
 
   return <AuthContext.Provider value={{ accessToken, login }}>{children}</AuthContext.Provider>;
