@@ -121,4 +121,34 @@ describe("GET /api/events", () => {
     expect(response.body.events).toHaveLength(0);
     expect(response.body.total).toBe(0);
   });
+
+  it("paginates results using page and limit query params", async () => {
+    const token = await createUserToken();
+
+    for (let i = 0; i < 3; i++) {
+      await prisma.event.create({
+        data: {
+          eventCode: `PAGE-00${i}`,
+          name: `Concert ${i}`,
+          venue: "City Arena",
+          category: "concert",
+          dateTime: new Date(`2099-01-0${i + 1}T00:00:00.000Z`),
+          priceCents: 2500,
+          seatsAvailable: 100,
+        },
+      });
+    }
+
+    const response = await request(app)
+      .get("/api/events")
+      .query({ page: 2, limit: 2 })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.page).toBe(2);
+    expect(response.body.limit).toBe(2);
+    expect(response.body.total).toBe(3);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0]).toMatchObject({ eventCode: "PAGE-002" });
+  });
 });
