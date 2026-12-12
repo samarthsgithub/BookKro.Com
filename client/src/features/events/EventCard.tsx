@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getErrorMessage } from '../../lib/errors';
 import { bookEvent, type Event } from './events.api';
 
 function formatPrice(priceCents: number): string {
@@ -8,14 +9,20 @@ function formatPrice(priceCents: number): string {
 function EventCard({ event }: { event: Event }) {
   const [ticketCount, setTicketCount] = useState(1);
   const [bookedCount, setBookedCount] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const isSoldOut = event.seatsAvailable <= 0;
   const hasStarted = new Date(event.dateTime) <= new Date();
   const disabledReason = isSoldOut ? 'Sold out.' : hasStarted ? 'This event has already started.' : null;
 
   async function handleBook() {
-    const booking = await bookEvent(event.id, ticketCount);
-    setBookedCount(booking.ticketCount);
+    setError(null);
+    try {
+      const booking = await bookEvent(event.id, ticketCount);
+      setBookedCount(booking.ticketCount);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   }
 
   return (
@@ -39,6 +46,7 @@ function EventCard({ event }: { event: Event }) {
       </button>
       {disabledReason && <p>{disabledReason}</p>}
       {bookedCount !== null && <p>Booked {bookedCount} ticket(s).</p>}
+      {error && <p role="alert">{error}</p>}
     </li>
   );
 }
