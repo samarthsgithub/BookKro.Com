@@ -1,0 +1,72 @@
+# Design Decisions
+
+Decisions on points the spec leaves ambiguous. The spec (`docs/SPEC.pdf`) wins over anything here; this
+records *why* we chose what we chose when the spec was silent.
+
+## A. Admin role model
+> "We will Create a separate endpoint for admin, go with option 3 as the reviewer will not have to write
+> a seed script, can just do using UI only and if not UI than simple postman hit."
+
+A dedicated `POST /api/auth/register-admin` endpoint, separate from `POST /api/auth/register`.
+Gated by a shared secret (`ADMIN_SIGNUP_SECRET` env var) that must be supplied in the request to
+succeed, so the endpoint existing doesn't let anyone self-promote to admin.
+
+## B. Event deletion with existing bookings
+> "Go with Option 2, it can be used to do refunds and history will be preserved"
+
+Soft delete: events get an `isDeleted` flag. Deleted events disappear from listings but booking
+history (including for refunds) stays intact and queryable.
+
+## C. "Upcoming events" listing and sold-out events
+> "Go with option 1"
+
+`GET /api/events` returns all future events regardless of seats remaining, including sold-out ones.
+The frontend disables the Book button when `seatsAvailable == 0` or the event has started.
+
+## D. Pagination on list/search endpoints
+> "Go with Option 2, we will keep pagination, if it scales, we wont have to do rework on this"
+
+`GET /api/events` and `GET /api/events/search` take `?page=&limit=` with sane defaults
+(`page=1`, `limit=20`).
+
+## E. Event code format
+> "Go with option 1"
+
+Free-text string `eventCode`, uniqueness enforced by a unique DB constraint/index. No pattern
+validation beyond non-empty.
+
+## F. Password rules
+> "Go with Option 2. Its better to have complex passwords"
+
+Zod-enforced complexity on registration: minimum length plus at least one uppercase, one lowercase,
+one digit, and one symbol.
+
+## G. Cancellation window
+> "Any user can cancel the booking anytime before the show starts, once the show is on, cancellation
+> is not allowed"
+
+Cancel is allowed any time up to `event.dateTime`. Once `now >= event.dateTime`, cancellation is
+rejected (400), matching the same cutoff used for the "no past events" booking rule.
+
+## H. Token strategy
+> "Option 3: Use access + refresh pair, it makes it easy and the user does not need to login after
+> every fixed period, keeps it easy to use"
+
+JWT access token (short-lived, e.g. 15m) plus a refresh token delivered as an httpOnly, secure
+cookie. A hashed copy of each issued refresh token is stored server-side (a `RefreshToken` table)
+so tokens can be looked up, rotated on use, and revoked (e.g. on logout or reuse detection).
+`POST /api/auth/refresh` exchanges a valid refresh cookie for a new access token (and rotates the
+refresh token).
+
+## I. Database
+> "for database we are using PostgreSQL, i will use a Neon postgresql database, u can use a local for
+> local use on this machine."
+
+PostgreSQL via Prisma ORM (chosen over Drizzle/raw `pg` for migration tooling and typed client,
+given the kata's timeframe). Local Postgres instance for development on this machine; Neon Postgres
+for the deployed/shared instance. Connection string supplied via `DATABASE_URL` env var, so
+switching between local and Neon is a config change only. This overrides the Mongo/Mongoose line
+originally in `CLAUDE.md`; that file's Stack section has been updated to match.
+
+Search filters (name, venue, category, date range, price range) are optional and combine with AND
+semantics, confirmed as proposed.
