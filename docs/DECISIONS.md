@@ -101,3 +101,12 @@ while the token itself still lives only in memory, never in storage.
 single "get event by id" endpoint). My Bookings shows eventId, ticket count, total price, status,
 and a Cancel button, using only what the API already returns, rather than pausing to extend the
 backend. Event name/venue can be added later as its own small slice if wanted.
+
+## N. Client-side admin detection
+> "Decode the JWT payload client-side (Recommended)"
+
+The login response only returns `{ accessToken }`, with role embedded in the JWT itself. Rather
+than changing the login response shape, AuthContext base64-decodes the access token's payload
+(no signature check, display-only) to read `role` and exposes `isAdmin` alongside the token.
+The server's `requireAdmin` middleware remains the actual enforcement; this is purely cosmetic
+(showing/hiding admin forms), per `.claude/rules/frontend.md`'s "UI checks are a convenience."
