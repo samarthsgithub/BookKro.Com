@@ -37,4 +37,15 @@ describe("POST /api/auth/register", () => {
       error: { code: "EMAIL_ALREADY_REGISTERED" },
     });
   });
+
+  it("rejects an invalid email with 400", async () => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({ email: "not-an-email", password: "Str0ng!Pass" });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
+  });
 });
