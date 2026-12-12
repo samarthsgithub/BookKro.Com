@@ -56,4 +56,16 @@ describe('EventCard', () => {
     expect(eventsApi.bookEvent).toHaveBeenCalledWith('1', 2);
     expect(await screen.findByText(/booked/i)).toBeInTheDocument();
   });
+
+  it('shows the server error message when booking fails', async () => {
+    vi.mocked(eventsApi.bookEvent).mockRejectedValue({
+      response: { data: { error: { code: 'INSUFFICIENT_SEATS', message: 'Not enough seats available.' } } },
+    });
+    const user = userEvent.setup();
+    render(<EventCard event={baseEvent} />);
+
+    await user.click(screen.getByRole('button', { name: /book/i }));
+
+    expect(await screen.findByText(/not enough seats available/i)).toBeInTheDocument();
+  });
 });
