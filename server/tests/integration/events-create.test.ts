@@ -133,4 +133,21 @@ describe("POST /api/events", () => {
       error: { code: "FORBIDDEN" },
     });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const response = await request(app).post("/api/events").send({
+      eventCode: "CONCERT-003",
+      name: "Summer Concert",
+      venue: "City Arena",
+      category: "concert",
+      dateTime: "2027-06-01T18:00:00.000Z",
+      priceCents: 2500,
+      seats: 100,
+    });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({
+      error: { code: "UNAUTHORIZED" },
+    });
+  });
 });
