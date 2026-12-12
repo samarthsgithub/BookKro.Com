@@ -16,6 +16,17 @@ function EventList() {
       .catch((err) => setError(getErrorMessage(err)));
   }, []);
 
+  function handleClear() {
+    setName('');
+    setCategory('');
+    setDateFrom('');
+    setDateTo('');
+    setError(null);
+    listEvents()
+      .then((result) => setEvents(result.events))
+      .catch((err) => setError(getErrorMessage(err)));
+  }
+
   function handleSubmit() {
     setError(null);
     const filters = { name, category, dateFrom, dateTo };
@@ -50,6 +61,9 @@ function EventList() {
         <input id="filter-date-to" type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} />
 
         <button type="submit">Search</button>
+        <button type="button" onClick={handleClear}>
+          Clear
+        </button>
       </form>
 
       {renderContent()}
