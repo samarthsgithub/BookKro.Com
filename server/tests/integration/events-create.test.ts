@@ -53,4 +53,25 @@ describe("POST /api/events", () => {
       seatsAvailable: 100,
     });
   });
+
+  it("rejects a payload missing required fields with 400", async () => {
+    const token = await createAdminToken();
+
+    const response = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        name: "Summer Concert",
+        venue: "City Arena",
+        category: "concert",
+        dateTime: "2027-06-01T18:00:00.000Z",
+        priceCents: 2500,
+        seats: 100,
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
+  });
 });
