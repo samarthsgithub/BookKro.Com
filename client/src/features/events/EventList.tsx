@@ -12,6 +12,10 @@ function EventList() {
     return <p>Loading events...</p>;
   }
 
+  if (events.length === 0) {
+    return <p>No upcoming events.</p>;
+  }
+
   return (
     <ul>
       {events.map((event) => (
