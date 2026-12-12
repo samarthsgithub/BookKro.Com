@@ -43,4 +43,15 @@ describe("authenticate middleware", () => {
     expect(response.status).toBe(401);
     expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
+
+  it("passes through with req.user populated for a valid token", async () => {
+    const validToken = jwt.sign({ sub: "user-1", role: "USER" }, env.JWT_ACCESS_SECRET, {
+      expiresIn: "15m",
+    });
+
+    const response = await request(app).get("/protected").set("Authorization", `Bearer ${validToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ user: { sub: "user-1", role: "USER" } });
+  });
 });
