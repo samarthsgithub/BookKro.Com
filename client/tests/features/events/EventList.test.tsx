@@ -12,4 +12,30 @@ describe('EventList', () => {
 
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
   });
+
+  it('renders each event once loaded', async () => {
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({
+      events: [
+        {
+          id: '1',
+          eventCode: 'EVT1',
+          name: 'Concert',
+          venue: 'Arena',
+          category: 'Music',
+          dateTime: '2026-06-15T20:00:00.000Z',
+          priceCents: 2500,
+          seatsAvailable: 100,
+        },
+      ],
+      page: 1,
+      limit: 10,
+      total: 1,
+    });
+
+    render(<EventList />);
+
+    expect(await screen.findByText('Concert')).toBeInTheDocument();
+    expect(screen.getByText('Arena')).toBeInTheDocument();
+    expect(screen.getByText('$25.00')).toBeInTheDocument();
+  });
 });
