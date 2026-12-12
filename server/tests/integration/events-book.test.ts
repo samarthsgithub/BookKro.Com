@@ -35,4 +35,20 @@ describe("POST /api/events/:id/book", () => {
     const updatedEvent = await prisma.event.findUnique({ where: { id: event.id } });
     expect(updatedEvent?.seatsAvailable).toBe(7);
   });
+
+  it("rejects booking more tickets than seats available with 400", async () => {
+    const token = await createUserToken("events-book-user@example.com");
+    const event = await createEvent({ seatsAvailable: 2 });
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 3 });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: "INSUFFICIENT_SEATS" } });
+
+    const unchangedEvent = await prisma.event.findUnique({ where: { id: event.id } });
+    expect(unchangedEvent?.seatsAvailable).toBe(2);
+  });
 });
