@@ -6,6 +6,12 @@ describe("GET /api/health", () => {
     const response = await request(app).get("/api/health");
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ status: "ok" });
+    expect(response.body).toMatchObject({ status: "ok" });
+  });
+
+  it("reports the database as connected", async () => {
+    const response = await request(app).get("/api/health");
+
+    expect(response.body).toMatchObject({ db: "connected" });
   });
 });
