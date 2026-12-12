@@ -39,4 +39,16 @@ describe('BookingCard', () => {
     expect(await screen.findByText(/cancelled/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /cancel/i })).toBeDisabled();
   });
+
+  it('shows the server error message when cancelling fails', async () => {
+    vi.mocked(bookingsApi.cancelBooking).mockRejectedValue({
+      response: { data: { error: { code: 'EVENT_ALREADY_STARTED', message: 'This event has already started.' } } },
+    });
+    const user = userEvent.setup();
+    render(<BookingCard booking={baseBooking} />);
+
+    await user.click(screen.getByRole('button', { name: /cancel/i }));
+
+    expect(await screen.findByText(/this event has already started/i)).toBeInTheDocument();
+  });
 });
