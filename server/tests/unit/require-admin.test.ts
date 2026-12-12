@@ -28,4 +28,11 @@ describe("requireAdmin middleware", () => {
     expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
+
+  it("allows an admin through", async () => {
+    const response = await request(app).get("/admin-only").set("Authorization", `Bearer ${tokenFor("ADMIN")}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ user: { sub: "user-1", role: "ADMIN" } });
+  });
 });
