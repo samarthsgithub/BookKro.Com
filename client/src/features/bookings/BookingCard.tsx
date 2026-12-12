@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getErrorMessage } from '../../lib/errors';
 import { cancelBooking, type Booking } from './bookings.api';
 
 function formatPrice(priceCents: number): string {
@@ -7,11 +8,17 @@ function formatPrice(priceCents: number): string {
 
 function BookingCard({ booking }: { booking: Booking }) {
   const [status, setStatus] = useState(booking.status);
+  const [error, setError] = useState<string | null>(null);
   const isCancelled = status === 'CANCELLED';
 
   async function handleCancel() {
-    const updated = await cancelBooking(booking.id);
-    setStatus(updated.status);
+    setError(null);
+    try {
+      const updated = await cancelBooking(booking.id);
+      setStatus(updated.status);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   }
 
   return (
@@ -24,6 +31,7 @@ function BookingCard({ booking }: { booking: Booking }) {
       <button type="button" disabled={isCancelled} onClick={handleCancel}>
         Cancel
       </button>
+      {error && <p role="alert">{error}</p>}
     </li>
   );
 }
