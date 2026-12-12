@@ -35,4 +35,11 @@ describe("GET /api/events", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ events: [], page: 1, limit: 10, total: 0 });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const response = await request(app).get("/api/events");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
