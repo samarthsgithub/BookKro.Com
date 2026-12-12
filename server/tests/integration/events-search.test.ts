@@ -120,4 +120,16 @@ describe("GET /api/events/search", () => {
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0]).toMatchObject({ eventCode: "MATCH" });
   });
+
+  it("rejects dateFrom after dateTo with 400", async () => {
+    const token = await createUserToken("events-search-user@example.com");
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ dateFrom: "2099-09-01T00:00:00.000Z", dateTo: "2099-03-01T00:00:00.000Z" })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+  });
 });
