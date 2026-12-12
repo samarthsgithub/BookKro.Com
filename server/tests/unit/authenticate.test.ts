@@ -32,4 +32,15 @@ describe("authenticate middleware", () => {
     expect(response.status).toBe(401);
     expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
+
+  it("rejects an expired token", async () => {
+    const expiredToken = jwt.sign({ sub: "user-1", role: "USER" }, env.JWT_ACCESS_SECRET, {
+      expiresIn: "-10s",
+    });
+
+    const response = await request(app).get("/protected").set("Authorization", `Bearer ${expiredToken}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
