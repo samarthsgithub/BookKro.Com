@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { EventService } from "./event.service";
-import { createEventSchema } from "./event.validation";
+import { createEventSchema, listEventsQuerySchema } from "./event.validation";
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -10,6 +10,16 @@ export class EventController {
       const input = createEventSchema.parse(req.body);
       const event = await this.eventService.createEvent(input);
       res.status(201).json(event);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  list: RequestHandler = async (req, res, next) => {
+    try {
+      const { page, limit } = listEventsQuerySchema.parse(req.query);
+      const result = await this.eventService.listUpcoming(page, limit);
+      res.status(200).json(result);
     } catch (err) {
       next(err);
     }

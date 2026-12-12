@@ -13,3 +13,4 @@ const eventController = new EventController(eventService);
 export const eventsRouter = Router();
 
 eventsRouter.post("/", authenticate, requireAdmin, eventController.create);
+eventsRouter.get("/", authenticate, eventController.list);

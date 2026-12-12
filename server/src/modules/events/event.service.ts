@@ -26,4 +26,11 @@ export class EventService {
       seatsAvailable: input.seats,
     });
   }
+
+  async listUpcoming(page: number, limit: number): Promise<{ events: Event[]; page: number; limit: number; total: number }> {
+    const skip = (page - 1) * limit;
+    const { events, total } = await this.eventRepository.findUpcoming(this.clock.now(), skip, limit);
+
+    return { events, page, limit, total };
+  }
 }

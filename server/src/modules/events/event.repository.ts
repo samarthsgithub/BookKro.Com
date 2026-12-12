@@ -18,4 +18,15 @@ export class EventRepository {
   }): Promise<Event> {
     return this.prisma.event.create({ data });
   }
+
+  async findUpcoming(after: Date, skip: number, take: number): Promise<{ events: Event[]; total: number }> {
+    const where = { isDeleted: false, dateTime: { gte: after } };
+
+    const [events, total] = await Promise.all([
+      this.prisma.event.findMany({ where, orderBy: { dateTime: "asc" }, skip, take }),
+      this.prisma.event.count({ where }),
+    ]);
+
+    return { events, total };
+  }
 }
