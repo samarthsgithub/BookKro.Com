@@ -8,6 +8,10 @@ function formatPrice(priceCents: number): string {
 function EventCard({ event }: { event: Event }) {
   const [ticketCount, setTicketCount] = useState(1);
 
+  const isSoldOut = event.seatsAvailable <= 0;
+  const hasStarted = new Date(event.dateTime) <= new Date();
+  const disabledReason = isSoldOut ? 'Sold out.' : hasStarted ? 'This event has already started.' : null;
+
   return (
     <li>
       <h2>{event.name}</h2>
@@ -24,7 +28,10 @@ function EventCard({ event }: { event: Event }) {
         onChange={(e) => setTicketCount(Number(e.target.value))}
       />
 
-      <button type="button">Book</button>
+      <button type="button" disabled={Boolean(disabledReason)}>
+        Book
+      </button>
+      {disabledReason && <p>{disabledReason}</p>}
     </li>
   );
 }
