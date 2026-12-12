@@ -40,4 +40,22 @@ describe('RegisterForm', () => {
 
     expect(await screen.findByText(/this email is already registered/i)).toBeInTheDocument();
   });
+
+  it('disables the submit button and shows a loading state while submitting', async () => {
+    let resolveRegister!: (value: authApi.RegisteredUser) => void;
+    vi.mocked(authApi.register).mockImplementation(
+      () => new Promise((resolve) => { resolveRegister = resolve; }),
+    );
+    const user = userEvent.setup();
+    render(<RegisterForm />);
+
+    await user.type(screen.getByLabelText(/email/i), 'new@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Str0ng!Pass');
+    await user.click(screen.getByRole('button', { name: /register/i }));
+
+    expect(screen.getByRole('button', { name: /registering/i })).toBeDisabled();
+
+    resolveRegister({ id: '1', email: 'new@example.com' });
+    expect(await screen.findByText(/registration successful/i)).toBeInTheDocument();
+  });
 });
