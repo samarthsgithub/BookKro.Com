@@ -99,4 +99,16 @@ describe('EventList', () => {
     expect(eventsApi.searchEvents).toHaveBeenCalledWith({ name: 'Jazz', category: '', dateFrom: '', dateTo: '' });
     expect(await screen.findByText('Jazz Night')).toBeInTheDocument();
   });
+
+  it('calls listEvents (not searchEvents) when the form is submitted with every filter blank', async () => {
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+    const user = userEvent.setup();
+    render(<EventList />);
+    await screen.findByText(/no upcoming events/i);
+
+    await user.click(screen.getByRole('button', { name: /search/i }));
+
+    expect(eventsApi.searchEvents).not.toHaveBeenCalled();
+    expect(eventsApi.listEvents).toHaveBeenCalledTimes(2);
+  });
 });
