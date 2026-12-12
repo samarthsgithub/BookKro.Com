@@ -44,4 +44,20 @@ describe("GET /api/bookings/me", () => {
       status: "CONFIRMED",
     });
   });
+
+  it("does not return another user's bookings", async () => {
+    const otherToken = await createUserToken("bookings-me-other@example.com");
+    const event = await createEvent();
+
+    await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${otherToken}`)
+      .send({ ticketCount: 1 });
+
+    const token = await createUserToken("bookings-me-user@example.com");
+    const response = await request(app).get("/api/bookings/me").set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ bookings: [] });
+  });
 });
