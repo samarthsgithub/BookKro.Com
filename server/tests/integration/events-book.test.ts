@@ -51,4 +51,17 @@ describe("POST /api/events/:id/book", () => {
     const unchangedEvent = await prisma.event.findUnique({ where: { id: event.id } });
     expect(unchangedEvent?.seatsAvailable).toBe(2);
   });
+
+  it("rejects booking an event that has already started with 400", async () => {
+    const token = await createUserToken("events-book-user@example.com");
+    const event = await createEvent({ dateTime: new Date("2020-01-01T00:00:00.000Z") });
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 1 });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: "EVENT_ALREADY_STARTED" } });
+  });
 });
