@@ -1,0 +1,45 @@
+import request from "supertest";
+import { app } from "../../src/app";
+import { prisma } from "../../src/config/prisma";
+import { createUserToken } from "../helpers/auth-tokens";
+
+async function createEvent(overrides: Partial<Parameters<typeof prisma.event.create>[0]["data"]> = {}) {
+  return prisma.event.create({
+    data: {
+      eventCode: `EVT-${Math.random().toString(36).slice(2, 10)}`,
+      name: "Summer Concert",
+      venue: "City Arena",
+      category: "concert",
+      dateTime: new Date("2099-01-01T00:00:00.000Z"),
+      priceCents: 2500,
+      seatsAvailable: 100,
+      ...overrides,
+    },
+  });
+}
+
+describe("GET /api/events/search", () => {
+  afterEach(async () => {
+    await prisma.event.deleteMany();
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it("filters by category", async () => {
+    const token = await createUserToken("events-search-user@example.com");
+    await createEvent({ category: "concert" });
+    await createEvent({ category: "sports" });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ category: "sports" })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0]).toMatchObject({ category: "sports" });
+  });
+});
