@@ -38,4 +38,15 @@ describe("POST /api/auth/register-admin", () => {
       error: { code: "INVALID_ADMIN_SECRET" },
     });
   });
+
+  it("rejects a missing admin secret with 400 validation error", async () => {
+    const response = await request(app)
+      .post("/api/auth/register-admin")
+      .send({ email: "missing-secret@example.com", password: "Str0ng!Pass" });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      error: { code: "VALIDATION_ERROR" },
+    });
+  });
 });
