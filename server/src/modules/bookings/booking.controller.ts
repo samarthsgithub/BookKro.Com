@@ -16,4 +16,14 @@ export class BookingController {
       next(err);
     }
   };
+
+  listMine: RequestHandler = async (req, res, next) => {
+    try {
+      const { sub: userId } = (req as AuthenticatedRequest).user;
+      const bookings = await this.bookingService.listMyBookings(userId);
+      res.status(200).json({ bookings });
+    } catch (err) {
+      next(err);
+    }
+  };
 }

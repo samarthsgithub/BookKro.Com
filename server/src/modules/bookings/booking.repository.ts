@@ -24,4 +24,8 @@ export class BookingRepository {
       });
     });
   }
+
+  findByUserId(userId: string): Promise<Booking[]> {
+    return this.prisma.booking.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+  }
 }

@@ -3,6 +3,7 @@ import express from "express";
 import { prisma } from "./config/prisma";
 import { errorHandler } from "./middleware/error-handler";
 import { authRouter } from "./modules/auth/auth.routes";
+import { bookingsRouter } from "./modules/bookings/booking.routes";
 import { eventsRouter } from "./modules/events/event.routes";
 
 export const app = express();
@@ -17,5 +18,6 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/events", eventsRouter);
+app.use("/api/bookings", bookingsRouter);
 
 app.use(errorHandler);

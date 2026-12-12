@@ -34,4 +34,8 @@ export class BookingService {
 
     return booking;
   }
+
+  listMyBookings(userId: string): Promise<Booking[]> {
+    return this.bookingRepository.findByUserId(userId);
+  }
 }
