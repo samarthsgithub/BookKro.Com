@@ -174,7 +174,7 @@ Checked off as each slice's test/feat/refactor commits land.
 - [x] 4. Auth middleware — reject missing/invalid/expired access token on a protected dummy route.
 - [x] 5. Admin middleware — reject non-admin on a protected dummy route.
 - [x] 6. Create event (admin) — happy path, validation, duplicate code, non-admin rejection.
-- [ ] 7. List events — only upcoming (incl. sold-out), pagination, empty list.
+- [x] 7. List events — only upcoming (incl. sold-out), pagination, empty list.
 - [ ] 8. Search events — one filter at a time, then combined, pagination.
 - [ ] 9. Update event — happy path, 404, duplicate code conflict, non-admin.
 - [ ] 10. Delete event — happy path (soft delete), 404, non-admin, confirms bookings/history survive.
