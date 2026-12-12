@@ -37,3 +37,15 @@ export async function searchEvents(filters: SearchEventsFilters): Promise<ListEv
   const { data } = await httpClient.get<ListEventsResult>('/events/search', { params });
   return data;
 }
+
+export interface Booking {
+  id: string;
+  ticketCount: number;
+  totalPriceCents: number;
+  status: string;
+}
+
+export async function bookEvent(eventId: string, ticketCount: number): Promise<Booking> {
+  const { data } = await httpClient.post<Booking>(`/events/${eventId}/book`, { ticketCount });
+  return data;
+}
