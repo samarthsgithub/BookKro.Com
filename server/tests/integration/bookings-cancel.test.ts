@@ -83,4 +83,15 @@ describe("POST /api/bookings/:id/cancel", () => {
     expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
+
+  it("returns 404 for an unknown booking id", async () => {
+    const token = await createUserToken("bookings-cancel-user@example.com");
+
+    const response = await request(app)
+      .post("/api/bookings/00000000-0000-0000-0000-000000000000/cancel")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toMatchObject({ error: { code: "BOOKING_NOT_FOUND" } });
+  });
 });
