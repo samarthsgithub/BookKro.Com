@@ -1,9 +1,14 @@
 import express from "express";
 import { prisma } from "./config/prisma";
+import { authRouter } from "./modules/auth/auth.routes";
 
 export const app = express();
+
+app.use(express.json());
 
 app.get("/api/health", async (_req, res) => {
   await prisma.$queryRaw`SELECT 1`;
   res.status(200).json({ status: "ok", db: "connected" });
 });
+
+app.use("/api/auth", authRouter);
