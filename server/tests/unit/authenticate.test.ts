@@ -23,4 +23,13 @@ describe("authenticate middleware", () => {
     expect(response.status).toBe(401);
     expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
   });
+
+  it("rejects a malformed token", async () => {
+    const response = await request(app)
+      .get("/protected")
+      .set("Authorization", "Bearer not-a-real-jwt");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
