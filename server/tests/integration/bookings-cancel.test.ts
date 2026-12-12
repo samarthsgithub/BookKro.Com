@@ -94,4 +94,11 @@ describe("POST /api/bookings/:id/cancel", () => {
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ error: { code: "BOOKING_NOT_FOUND" } });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const response = await request(app).post("/api/bookings/00000000-0000-0000-0000-000000000000/cancel");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
