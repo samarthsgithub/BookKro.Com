@@ -3,10 +3,9 @@ import { AppError } from "../../utils/app-error";
 import { Clock } from "../../utils/clock";
 import { hashPassword, verifyPassword } from "../../utils/password";
 import { generateRefreshToken, signAccessToken } from "../../utils/tokens";
+import { REFRESH_TOKEN_TTL_MS } from "./auth.constants";
 import { RefreshTokenRepository } from "./refresh-token.repository";
 import { UserRepository } from "./user.repository";
-
-const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface RegisterInput {
   email: string;

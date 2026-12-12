@@ -1,10 +1,10 @@
 import { RequestHandler } from "express";
 import { env } from "../../config/env";
+import { REFRESH_TOKEN_TTL_MS } from "./auth.constants";
 import { AuthService } from "./auth.service";
 import { loginSchema, registerSchema } from "./auth.validation";
 
 const REFRESH_TOKEN_COOKIE = "refreshToken";
-const REFRESH_TOKEN_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -28,7 +28,7 @@ export class AuthController {
         httpOnly: true,
         secure: env.NODE_ENV === "production",
         sameSite: "strict",
-        maxAge: REFRESH_TOKEN_COOKIE_MAX_AGE_MS,
+        maxAge: REFRESH_TOKEN_TTL_MS,
       });
       res.status(200).json({ accessToken });
     } catch (err) {
