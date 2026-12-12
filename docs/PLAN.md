@@ -170,7 +170,7 @@ Checked off as each slice's test/feat/refactor commits land.
 - [x] 2. User registration — happy path, duplicate email, validation failures (incl. password complexity).
 - [x] 3. Login — valid credentials → access token + refresh cookie; wrong password; unknown user.
 - [x] 3a. Register-admin — happy path with correct `adminSecret`; 403 wrong secret (missing secret is 400 validation, not 403); duplicate email.
-- [ ] 3b. Refresh token flow — login sets cookie → refresh succeeds and rotates → reusing an old/rotated refresh token fails → logout revokes.
+- [x] 3b. Refresh token flow — login sets cookie → refresh succeeds and rotates → reusing an old/rotated refresh token fails → logout revokes.
 - [ ] 4. Auth middleware — reject missing/invalid/expired access token on a protected dummy route.
 - [ ] 5. Admin middleware — reject non-admin on a protected dummy route.
 - [ ] 6. Create event (admin) — happy path, validation, duplicate code, non-admin rejection.
