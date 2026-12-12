@@ -1,5 +1,5 @@
 import { httpClient } from '../../../src/lib/httpClient';
-import { listEvents } from '../../../src/features/events/events.api';
+import { listEvents, searchEvents } from '../../../src/features/events/events.api';
 
 vi.mock('../../../src/lib/httpClient');
 
@@ -27,6 +27,18 @@ describe('listEvents', () => {
     const result = await listEvents();
 
     expect(httpClient.get).toHaveBeenCalledWith('/events');
+    expect(result).toEqual(body);
+  });
+});
+
+describe('searchEvents', () => {
+  it('fetches events from GET /events/search with only the non-empty filters as query params', async () => {
+    const body = { events: [], page: 1, limit: 10, total: 0 };
+    vi.mocked(httpClient.get).mockResolvedValue({ data: body });
+
+    const result = await searchEvents({ name: 'Concert', category: '', dateFrom: '', dateTo: '' });
+
+    expect(httpClient.get).toHaveBeenCalledWith('/events/search', { params: { name: 'Concert' } });
     expect(result).toEqual(body);
   });
 });
