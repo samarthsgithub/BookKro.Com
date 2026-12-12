@@ -52,4 +52,13 @@ describe("DELETE /api/events/:id", () => {
     expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
+
+  it("rejects a request with no token with 401", async () => {
+    const event = await createEvent();
+
+    const response = await request(app).delete(`/api/events/${event.id}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
 });
