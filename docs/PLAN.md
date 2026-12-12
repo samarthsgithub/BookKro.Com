@@ -182,11 +182,12 @@ Checked off as each slice's test/feat/refactor commits land.
 - [x] 12. Add seats (admin) — happy path, validation, non-admin.
 - [x] 13. My bookings — returns own only.
 - [x] 14. Cancel booking — happy path (seats restored); non-owner rejection; double-cancel rejection; after-event-start rejection; concurrency test (parallel cancel, no double-credit).
-- [ ] 15. Frontend slices (one behaviour at a time, same rhythm): booking flow → my bookings/cancel → admin CRUD forms + add-seats.
+- [ ] 15. Frontend slices (one behaviour at a time, same rhythm): my bookings/cancel → admin CRUD forms + add-seats.
   - [x] 15a. Frontend scaffolding — Vite/React/TS/Tailwind/React Router/axios/Vitest setup, feature-based folders, home page smoke test.
   - [x] 15b. Register/login forms — labelled fields, API calls, server error display, loading state, in-memory access token via AuthContext.
   - [x] 15c. Event list — token-attach interceptor, loading/success/empty/error states, wired into the app at "/".
   - [x] 15d. Search/filter — name/category/date-range filter form, searchEvents vs listEvents, Clear button.
+  - [x] 15e. Booking flow — EventCard with ticket-count input, sold-out/started disabling, book/success/error/loading states.
 
 ## Open items to revisit if they come up
 - Deployment target for Neon connection string / hosting (not yet decided — optional brownie-points item per spec).
