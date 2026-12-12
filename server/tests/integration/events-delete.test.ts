@@ -29,4 +29,15 @@ describe("DELETE /api/events/:id", () => {
     expect(stored).not.toBeNull();
     expect(stored?.isDeleted).toBe(true);
   });
+
+  it("returns 404 for an unknown event id", async () => {
+    const token = await createAdminToken("events-delete-admin@example.com");
+
+    const response = await request(app)
+      .delete("/api/events/00000000-0000-0000-0000-000000000000")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body).toMatchObject({ error: { code: "EVENT_NOT_FOUND" } });
+  });
 });
