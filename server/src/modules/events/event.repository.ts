@@ -5,6 +5,8 @@ export interface EventSearchFilters {
   category?: string;
   name?: string;
   venue?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export class EventRepository {
@@ -43,9 +45,11 @@ export class EventRepository {
     skip: number,
     take: number,
   ): Promise<{ events: Event[]; total: number }> {
+    const gte = filters.dateFrom && new Date(filters.dateFrom) > after ? new Date(filters.dateFrom) : after;
+
     const where: Prisma.EventWhereInput = {
       isDeleted: false,
-      dateTime: { gte: after },
+      dateTime: { gte, ...(filters.dateTo ? { lte: new Date(filters.dateTo) } : {}) },
       ...(filters.category ? { category: filters.category } : {}),
       ...(filters.name ? { name: { contains: escapeLikePattern(filters.name), mode: "insensitive" } } : {}),
       ...(filters.venue ? { venue: { contains: escapeLikePattern(filters.venue), mode: "insensitive" } } : {}),
