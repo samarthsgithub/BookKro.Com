@@ -93,3 +93,11 @@ silently re-establish a session if one exists.
 module-level variable; a request interceptor reads it and adds `Authorization: Bearer <token>`.
 Keeps `*.api.ts` call sites simple (no token parameter threading through every authenticated call),
 while the token itself still lives only in memory, never in storage.
+
+## M. My bookings display without event details
+> "Show what's available now (Recommended)"
+
+`GET /bookings/me` returns bookings with no event name/venue/date (no join, and there's no
+single "get event by id" endpoint). My Bookings shows eventId, ticket count, total price, status,
+and a Cancel button, using only what the API already returns, rather than pausing to extend the
+backend. Event name/venue can be added later as its own small slice if wanted.
