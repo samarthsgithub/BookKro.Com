@@ -1,21 +1,7 @@
 import request from "supertest";
 import { app } from "../../src/app";
 import { prisma } from "../../src/config/prisma";
-import { Role } from "../../generated/prisma/client";
-import { hashPassword } from "../../src/utils/password";
-import { signAccessToken } from "../../src/utils/tokens";
-
-async function createUserToken(): Promise<string> {
-  const user = await prisma.user.create({
-    data: {
-      email: "events-list-user@example.com",
-      passwordHash: await hashPassword("Str0ng!Pass"),
-      role: Role.USER,
-    },
-  });
-
-  return signAccessToken({ sub: user.id, role: user.role });
-}
+import { createUserToken } from "../helpers/auth-tokens";
 
 describe("GET /api/events", () => {
   afterEach(async () => {
@@ -28,7 +14,7 @@ describe("GET /api/events", () => {
   });
 
   it("returns an empty list when there are no events", async () => {
-    const token = await createUserToken();
+    const token = await createUserToken("events-list-user@example.com");
 
     const response = await request(app).get("/api/events").set("Authorization", `Bearer ${token}`);
 
@@ -44,7 +30,7 @@ describe("GET /api/events", () => {
   });
 
   it("excludes events that are in the past", async () => {
-    const token = await createUserToken();
+    const token = await createUserToken("events-list-user@example.com");
 
     await prisma.event.create({
       data: {
@@ -78,7 +64,7 @@ describe("GET /api/events", () => {
   });
 
   it("includes sold-out upcoming events", async () => {
-    const token = await createUserToken();
+    const token = await createUserToken("events-list-user@example.com");
 
     await prisma.event.create({
       data: {
@@ -100,7 +86,7 @@ describe("GET /api/events", () => {
   });
 
   it("excludes soft-deleted events", async () => {
-    const token = await createUserToken();
+    const token = await createUserToken("events-list-user@example.com");
 
     await prisma.event.create({
       data: {
@@ -123,7 +109,7 @@ describe("GET /api/events", () => {
   });
 
   it("paginates results using page and limit query params", async () => {
-    const token = await createUserToken();
+    const token = await createUserToken("events-list-user@example.com");
 
     for (let i = 0; i < 3; i++) {
       await prisma.event.create({

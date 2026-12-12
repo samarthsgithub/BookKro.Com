@@ -1,33 +1,7 @@
 import request from "supertest";
 import { app } from "../../src/app";
 import { prisma } from "../../src/config/prisma";
-import { Role } from "../../generated/prisma/client";
-import { hashPassword } from "../../src/utils/password";
-import { signAccessToken } from "../../src/utils/tokens";
-
-async function createAdminToken(): Promise<string> {
-  const user = await prisma.user.create({
-    data: {
-      email: "event-admin@example.com",
-      passwordHash: await hashPassword("Str0ng!Pass"),
-      role: Role.ADMIN,
-    },
-  });
-
-  return signAccessToken({ sub: user.id, role: user.role });
-}
-
-async function createUserToken(): Promise<string> {
-  const user = await prisma.user.create({
-    data: {
-      email: "event-user@example.com",
-      passwordHash: await hashPassword("Str0ng!Pass"),
-      role: Role.USER,
-    },
-  });
-
-  return signAccessToken({ sub: user.id, role: user.role });
-}
+import { createAdminToken, createUserToken } from "../helpers/auth-tokens";
 
 describe("POST /api/events", () => {
   afterEach(async () => {
@@ -40,7 +14,7 @@ describe("POST /api/events", () => {
   });
 
   it("creates an event when called by an admin with a valid payload", async () => {
-    const token = await createAdminToken();
+    const token = await createAdminToken("event-admin@example.com");
 
     const response = await request(app)
       .post("/api/events")
@@ -67,7 +41,7 @@ describe("POST /api/events", () => {
   });
 
   it("rejects a payload missing required fields with 400", async () => {
-    const token = await createAdminToken();
+    const token = await createAdminToken("event-admin@example.com");
 
     const response = await request(app)
       .post("/api/events")
@@ -88,7 +62,7 @@ describe("POST /api/events", () => {
   });
 
   it("rejects a duplicate eventCode with 409", async () => {
-    const token = await createAdminToken();
+    const token = await createAdminToken("event-admin@example.com");
     const payload = {
       eventCode: "CONCERT-001",
       name: "Summer Concert",
@@ -113,7 +87,7 @@ describe("POST /api/events", () => {
   });
 
   it("rejects a non-admin user with 403", async () => {
-    const token = await createUserToken();
+    const token = await createUserToken("event-user@example.com");
 
     const response = await request(app)
       .post("/api/events")
