@@ -46,4 +46,14 @@ describe('EventList', () => {
 
     expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
   });
+
+  it('shows the server error message when the request fails', async () => {
+    vi.mocked(eventsApi.listEvents).mockRejectedValue({
+      response: { data: { error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on our end.' } } },
+    });
+
+    render(<EventList />);
+
+    expect(await screen.findByText(/something went wrong on our end/i)).toBeInTheDocument();
+  });
 });
