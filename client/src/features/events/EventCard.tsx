@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Event } from './events.api';
+import { bookEvent, type Event } from './events.api';
 
 function formatPrice(priceCents: number): string {
   return `$${(priceCents / 100).toFixed(2)}`;
@@ -7,10 +7,16 @@ function formatPrice(priceCents: number): string {
 
 function EventCard({ event }: { event: Event }) {
   const [ticketCount, setTicketCount] = useState(1);
+  const [bookedCount, setBookedCount] = useState<number | null>(null);
 
   const isSoldOut = event.seatsAvailable <= 0;
   const hasStarted = new Date(event.dateTime) <= new Date();
   const disabledReason = isSoldOut ? 'Sold out.' : hasStarted ? 'This event has already started.' : null;
+
+  async function handleBook() {
+    const booking = await bookEvent(event.id, ticketCount);
+    setBookedCount(booking.ticketCount);
+  }
 
   return (
     <li>
@@ -28,10 +34,11 @@ function EventCard({ event }: { event: Event }) {
         onChange={(e) => setTicketCount(Number(e.target.value))}
       />
 
-      <button type="button" disabled={Boolean(disabledReason)}>
+      <button type="button" disabled={Boolean(disabledReason)} onClick={handleBook}>
         Book
       </button>
       {disabledReason && <p>{disabledReason}</p>}
+      {bookedCount !== null && <p>Booked {bookedCount} ticket(s).</p>}
     </li>
   );
 }
