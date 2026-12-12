@@ -97,6 +97,14 @@ export class AuthService {
     return this.issueTokenPair(user.id, user.role);
   }
 
+  async logout(rawToken: string): Promise<void> {
+    const tokenHash = hashRefreshToken(rawToken);
+    const stored = await this.refreshTokenRepository.findByHash(tokenHash);
+    if (stored && !stored.revoked) {
+      await this.refreshTokenRepository.revoke(stored.id);
+    }
+  }
+
   private async issueTokenPair(userId: string, role: Role): Promise<LoginResult> {
     const accessToken = signAccessToken({ sub: userId, role });
     const { token: refreshToken, tokenHash } = generateRefreshToken();

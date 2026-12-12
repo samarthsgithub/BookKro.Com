@@ -70,4 +70,18 @@ export class AuthController {
       next(err);
     }
   };
+
+  logout: RequestHandler = async (req, res, next) => {
+    try {
+      const incomingToken = req.cookies?.[REFRESH_TOKEN_COOKIE];
+      if (incomingToken) {
+        await this.authService.logout(incomingToken);
+      }
+
+      res.clearCookie(REFRESH_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE_OPTIONS);
+      res.status(200).json({ message: "Logged out." });
+    } catch (err) {
+      next(err);
+    }
+  };
 }

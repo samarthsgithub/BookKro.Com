@@ -19,3 +19,4 @@ authRouter.post("/register", authController.register);
 authRouter.post("/register-admin", authController.registerAdmin);
 authRouter.post("/login", authController.login);
 authRouter.post("/refresh", authController.refresh);
+authRouter.post("/logout", authController.logout);
