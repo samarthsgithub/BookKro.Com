@@ -1,4 +1,5 @@
-import { Role } from "../../../generated/prisma/client";
+import { Role, User } from "../../../generated/prisma/client";
+import { env } from "../../config/env";
 import { AppError } from "../../utils/app-error";
 import { Clock } from "../../utils/clock";
 import { hashPassword, verifyPassword } from "../../utils/password";
@@ -10,6 +11,12 @@ import { UserRepository } from "./user.repository";
 export interface RegisterInput {
   email: string;
   password: string;
+}
+
+export interface RegisterAdminInput {
+  email: string;
+  password: string;
+  adminSecret: string;
 }
 
 export interface RegisteredUser {
@@ -35,19 +42,27 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterInput): Promise<RegisteredUser> {
-    const existing = await this.userRepository.findByEmail(input.email);
+    const user = await this.createUser(input.email, input.password, Role.USER);
+    return { id: user.id, email: user.email };
+  }
+
+  async registerAdmin(input: RegisterAdminInput): Promise<RegisteredUser> {
+    if (input.adminSecret !== env.ADMIN_SIGNUP_SECRET) {
+      throw new AppError(403, "INVALID_ADMIN_SECRET", "Invalid admin signup secret.");
+    }
+
+    const user = await this.createUser(input.email, input.password, Role.ADMIN);
+    return { id: user.id, email: user.email };
+  }
+
+  private async createUser(email: string, password: string, role: Role): Promise<User> {
+    const existing = await this.userRepository.findByEmail(email);
     if (existing) {
       throw new AppError(409, "EMAIL_ALREADY_REGISTERED", "An account with this email already exists.");
     }
 
-    const passwordHash = await hashPassword(input.password);
-    const user = await this.userRepository.create({
-      email: input.email,
-      passwordHash,
-      role: Role.USER,
-    });
-
-    return { id: user.id, email: user.email };
+    const passwordHash = await hashPassword(password);
+    return this.userRepository.create({ email, passwordHash, role });
   }
 
   async login(input: LoginInput): Promise<LoginResult> {

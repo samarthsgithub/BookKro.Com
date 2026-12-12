@@ -13,6 +13,12 @@ export const registerSchema = z.object({
 
 export type RegisterRequestBody = z.infer<typeof registerSchema>;
 
+export const registerAdminSchema = registerSchema.extend({
+  adminSecret: z.string().min(1, "Admin secret is required."),
+});
+
+export type RegisterAdminRequestBody = z.infer<typeof registerAdminSchema>;
+
 export const loginSchema = z.object({
   email: z.string().email("A valid email is required."),
   password: z.string().min(1, "Password is required."),

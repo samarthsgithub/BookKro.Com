@@ -2,7 +2,7 @@ import { RequestHandler } from "express";
 import { env } from "../../config/env";
 import { REFRESH_TOKEN_TTL_MS } from "./auth.constants";
 import { AuthService } from "./auth.service";
-import { loginSchema, registerSchema } from "./auth.validation";
+import { loginSchema, registerAdminSchema, registerSchema } from "./auth.validation";
 
 const REFRESH_TOKEN_COOKIE = "refreshToken";
 
@@ -13,6 +13,16 @@ export class AuthController {
     try {
       const { email, password } = registerSchema.parse(req.body);
       const user = await this.authService.register({ email, password });
+      res.status(201).json(user);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  registerAdmin: RequestHandler = async (req, res, next) => {
+    try {
+      const { email, password, adminSecret } = registerAdminSchema.parse(req.body);
+      const user = await this.authService.registerAdmin({ email, password, adminSecret });
       res.status(201).json(user);
     } catch (err) {
       next(err);

@@ -16,4 +16,5 @@ const authController = new AuthController(authService);
 export const authRouter = Router();
 
 authRouter.post("/register", authController.register);
+authRouter.post("/register-admin", authController.registerAdmin);
 authRouter.post("/login", authController.login);
