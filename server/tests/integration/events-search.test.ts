@@ -148,4 +148,28 @@ describe("GET /api/events/search", () => {
     expect(response.body.events).toHaveLength(1);
     expect(response.body.events[0]).toMatchObject({ eventCode: "LITERAL" });
   });
+
+  it("paginates search results using page and limit query params", async () => {
+    const token = await createUserToken("events-search-user@example.com");
+
+    for (let i = 0; i < 3; i++) {
+      await createEvent({
+        eventCode: `SEARCH-PAGE-00${i}`,
+        category: "concert",
+        dateTime: new Date(`2099-01-0${i + 1}T00:00:00.000Z`),
+      });
+    }
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ category: "concert", page: 2, limit: 2 })
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.page).toBe(2);
+    expect(response.body.limit).toBe(2);
+    expect(response.body.total).toBe(3);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0]).toMatchObject({ eventCode: "SEARCH-PAGE-002" });
+  });
 });
