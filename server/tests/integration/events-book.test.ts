@@ -1,0 +1,38 @@
+import request from "supertest";
+import { app } from "../../src/app";
+import { prisma } from "../../src/config/prisma";
+import { createUserToken } from "../helpers/auth-tokens";
+import { createEvent } from "../helpers/create-event";
+
+describe("POST /api/events/:id/book", () => {
+  afterEach(async () => {
+    await prisma.booking.deleteMany();
+    await prisma.event.deleteMany();
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it("books tickets for an upcoming event with enough seats", async () => {
+    const token = await createUserToken("events-book-user@example.com");
+    const event = await createEvent({ priceCents: 2000, seatsAvailable: 10 });
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 3 });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({
+      eventId: event.id,
+      ticketCount: 3,
+      totalPriceCents: 6000,
+      status: "CONFIRMED",
+    });
+
+    const updatedEvent = await prisma.event.findUnique({ where: { id: event.id } });
+    expect(updatedEvent?.seatsAvailable).toBe(7);
+  });
+});

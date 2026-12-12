@@ -26,6 +26,7 @@ model User {
   role          Role           @default(USER)
   createdAt     DateTime       @default(now())
   refreshTokens RefreshToken[]
+  bookings      Booking[]
 }
 
 model RefreshToken {
@@ -41,14 +42,35 @@ model RefreshToken {
 }
 
 model Event {
-  id             String   @id @default(uuid())
-  eventCode      String   @unique
+  id             String    @id @default(uuid())
+  eventCode      String    @unique
   name           String
   venue          String
   category       String
   dateTime       DateTime
   priceCents     Int
   seatsAvailable Int
-  isDeleted      Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  isDeleted      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  bookings       Booking[]
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  eventId         String
+  event           Event         @relation(fields: [eventId], references: [id])
+  ticketCount     Int
+  totalPriceCents Int
+  status          BookingStatus @default(CONFIRMED)
+  createdAt       DateTime      @default(now())
+
+  @@index([userId])
+  @@index([eventId])
 }
