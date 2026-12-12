@@ -26,4 +26,22 @@ describe("POST /api/events/:id/add-seats", () => {
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({ id: event.id, seatsAvailable: 15 });
   });
+
+  it.each([
+    ["zero", 0],
+    ["negative", -1],
+    ["non-integer", 1.5],
+    ["a string", "5"],
+  ])("rejects a seats count that is %s with 400", async (_label, seats) => {
+    const token = await createAdminToken("events-add-seats-admin@example.com");
+    const event = await createEvent();
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ seats });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+  });
 });
