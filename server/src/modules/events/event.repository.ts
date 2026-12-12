@@ -41,6 +41,10 @@ export class EventRepository {
     return this.prisma.event.update({ where: { id }, data });
   }
 
+  softDelete(id: string): Promise<Event> {
+    return this.prisma.event.update({ where: { id }, data: { isDeleted: true } });
+  }
+
   findUpcoming(after: Date, skip: number, take: number): Promise<{ events: Event[]; total: number }> {
     return this.search({}, after, skip, take);
   }

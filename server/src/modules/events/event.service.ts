@@ -66,4 +66,13 @@ export class EventService {
       priceCents: input.priceCents,
     });
   }
+
+  async deleteEvent(id: string): Promise<void> {
+    const existing = await this.eventRepository.findById(id);
+    if (!existing) {
+      throw new AppError(404, "EVENT_NOT_FOUND", "Event not found.");
+    }
+
+    await this.eventRepository.softDelete(id);
+  }
 }

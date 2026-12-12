@@ -16,3 +16,4 @@ eventsRouter.post("/", authenticate, requireAdmin, eventController.create);
 eventsRouter.get("/", authenticate, eventController.list);
 eventsRouter.get("/search", authenticate, eventController.search);
 eventsRouter.put("/:id", authenticate, requireAdmin, eventController.update);
+eventsRouter.delete("/:id", authenticate, requireAdmin, eventController.delete);

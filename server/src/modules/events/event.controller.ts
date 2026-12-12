@@ -44,4 +44,13 @@ export class EventController {
       next(err);
     }
   };
+
+  delete: RequestHandler = async (req, res, next) => {
+    try {
+      await this.eventService.deleteEvent(String(req.params.id));
+      res.status(200).json({ message: "Event deleted." });
+    } catch (err) {
+      next(err);
+    }
+  };
 }
