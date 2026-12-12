@@ -22,3 +22,18 @@ export async function listEvents(): Promise<ListEventsResult> {
   const { data } = await httpClient.get<ListEventsResult>('/events');
   return data;
 }
+
+export interface SearchEventsFilters {
+  name?: string;
+  category?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+export async function searchEvents(filters: SearchEventsFilters): Promise<ListEventsResult> {
+  const params = Object.fromEntries(
+    Object.entries(filters).filter(([, value]) => value !== undefined && value !== ''),
+  );
+  const { data } = await httpClient.get<ListEventsResult>('/events/search', { params });
+  return data;
+}
