@@ -21,6 +21,17 @@ function IsAdminProbe() {
   );
 }
 
+function LogoutProbe() {
+  const { login, logout, accessToken } = useAuth();
+  return (
+    <div>
+      <button onClick={() => login('user@example.com', 'Str0ng!Pass')}>Log in</button>
+      <button onClick={() => logout()}>Log out</button>
+      <p>accessToken: {String(accessToken)}</p>
+    </div>
+  );
+}
+
 function makeToken(payload: object): string {
   const base64url = (value: string) =>
     btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -58,5 +69,25 @@ describe('AuthProvider', () => {
     await user.click(screen.getByRole('button', { name: /log in/i }));
 
     expect(await screen.findByText('isAdmin: true')).toBeInTheDocument();
+  });
+
+  it('calls the logout API and clears the access token and httpClient mirror', async () => {
+    vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });
+    vi.mocked(authApi.logout).mockResolvedValue(undefined);
+    const setAccessTokenSpy = vi.spyOn(httpClient, 'setAccessToken');
+    const user = userEvent.setup();
+
+    render(
+      <AuthProvider>
+        <LogoutProbe />
+      </AuthProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: /log in/i }));
+    await screen.findByText('accessToken: abc123');
+    await user.click(screen.getByRole('button', { name: /log out/i }));
+
+    expect(authApi.logout).toHaveBeenCalled();
+    expect(await screen.findByText('accessToken: null')).toBeInTheDocument();
+    expect(setAccessTokenSpy).toHaveBeenCalledWith(null);
   });
 });
