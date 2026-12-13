@@ -203,8 +203,10 @@ The target setup is Neon (Postgres), Render (Docker backend) and Vercel (fronten
 - **Final polish.** For the last UI/UX pass I let the AI make the calls (recorded as decision U). It drove the real app in Chrome, filled in every form, and fixed whatever didn't feel production-ready.
 - **Tests and docs.** The AI added the Playwright journey, took the screenshots, and drafted this README.
 
+**Prompt history**
+
+The complete, unedited Claude Code session is in [`prompts/`](prompts/). It holds every prompt I wrote and every response, tool call and test run from the AI, in Claude Code's JSONL transcript format, one JSON object per line. The design questions and my answers in it match the quotes in `docs/DECISIONS.md`.
+
 **Reflection**
 
 > _To be written by the author in their own words._
-
-The raw prompt history is in [`prompts/`](prompts/) (unedited).
