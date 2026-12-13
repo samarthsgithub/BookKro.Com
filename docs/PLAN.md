@@ -191,6 +191,12 @@ Checked off as each slice's test/feat/refactor commits land.
   - [x] 15f. My bookings/cancel — BookingCard with cancel/success/error/loading states, wired into the app at "/my-bookings".
   - [x] 15g. Admin CRUD forms + add-seats — events.api create/update/delete/addSeats; AuthContext decodes the JWT payload for isAdmin (decision N); AdminEventForm (create and, via an optional `event` prop, edit); AdminEventRow with inline add-seats and delete; AdminEvents wires them together and is wired into the app at "/admin".
 
+## Deployment
+
+Decided (decision O): Neon (database) + Render, Docker runtime, via `server/Dockerfile` (backend)
++ Vercel (frontend) + UptimeRobot hitting `GET /api/health` to monitor uptime and keep the free-tier
+Render instance from sleeping. See `docs/DEPLOYMENT.md` for the step-by-step setup and the env vars
+each service needs.
+
 ## Open items to revisit if they come up
-- Deployment target for Neon connection string / hosting (not yet decided — optional brownie-points item per spec).
 - Any additional validation rules the spec doesn't mention but surface naturally during a slice (raise before writing code, per CLAUDE.md).

@@ -110,3 +110,16 @@ than changing the login response shape, AuthContext base64-decodes the access to
 (no signature check, display-only) to read `role` and exposes `isAdmin` alongside the token.
 The server's `requireAdmin` middleware remains the actual enforcement; this is purely cosmetic
 (showing/hiding admin forms), per `.claude/rules/frontend.md`'s "UI checks are a convenience."
+
+## O. Deployment topology
+> "neon as database, backend will go on render and frontend will be hosted on vercel, also i want
+> to add uptime robot for monitoring if the site is down and a small hit so that render does not
+> sleep and avoid cold server issue as i would be using free tier, also in render pls use docker as
+> the runtime"
+
+Neon Postgres (database), Render Web Service running the server's Dockerfile (backend), Vercel
+(static frontend build). Since Render and Vercel are different sites, not just different ports like
+local dev, this required adding CORS (allow-listing `CORS_ORIGIN`, a new env var) and switching the
+refresh cookie to `sameSite: "none"` in production (still `secure`, still `httpOnly`). UptimeRobot
+hits `GET /api/health` on an interval short enough to keep the free-tier Render instance from
+spinning down, and doubles as uptime monitoring.
