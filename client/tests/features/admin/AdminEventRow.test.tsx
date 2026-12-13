@@ -43,4 +43,17 @@ describe('AdminEventRow', () => {
     expect(await screen.findByText(/something went wrong on our end/i)).toBeInTheDocument();
     expect(onDeleted).not.toHaveBeenCalled();
   });
+
+  it('adds seats and updates the seats available in place', async () => {
+    vi.mocked(eventsApi.addSeats).mockResolvedValue({ ...baseEvent, seatsAvailable: 120 });
+    const onDeleted = vi.fn();
+    const user = userEvent.setup();
+    render(<AdminEventRow event={baseEvent} onDeleted={onDeleted} />);
+
+    await user.type(screen.getByLabelText(/add seats/i), '20');
+    await user.click(screen.getByRole('button', { name: /add seats/i }));
+
+    expect(eventsApi.addSeats).toHaveBeenCalledWith('1', 20);
+    expect(await screen.findByText(/120/)).toBeInTheDocument();
+  });
 });
