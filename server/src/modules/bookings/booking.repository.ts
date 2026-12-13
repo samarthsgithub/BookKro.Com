@@ -1,4 +1,18 @@
-import { Booking, PrismaClient } from "../../../generated/prisma/client";
+import { Booking, Prisma, PrismaClient } from "../../../generated/prisma/client";
+
+/** The event fields shown alongside a booking (enough to render a ticket, nothing internal). */
+const bookingEventSummarySelect = {
+  id: true,
+  eventCode: true,
+  name: true,
+  venue: true,
+  category: true,
+  dateTime: true,
+} satisfies Prisma.EventSelect;
+
+export type BookingWithEvent = Prisma.BookingGetPayload<{
+  include: { event: { select: typeof bookingEventSummarySelect } };
+}>;
 
 export class BookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -25,8 +39,12 @@ export class BookingRepository {
     });
   }
 
-  findByUserId(userId: string): Promise<Booking[]> {
-    return this.prisma.booking.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+  findByUserIdWithEvent(userId: string): Promise<BookingWithEvent[]> {
+    return this.prisma.booking.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      include: { event: { select: bookingEventSummarySelect } },
+    });
   }
 
   findById(id: string): Promise<Booking | null> {

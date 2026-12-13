@@ -2,7 +2,7 @@ import { Booking } from "../../../generated/prisma/client";
 import { EventRepository } from "../events/event.repository";
 import { AppError } from "../../utils/app-error";
 import { Clock } from "../../utils/clock";
-import { BookingRepository } from "./booking.repository";
+import { BookingRepository, BookingWithEvent } from "./booking.repository";
 
 export class BookingService {
   constructor(
@@ -35,8 +35,8 @@ export class BookingService {
     return booking;
   }
 
-  listMyBookings(userId: string): Promise<Booking[]> {
-    return this.bookingRepository.findByUserId(userId);
+  listMyBookings(userId: string): Promise<BookingWithEvent[]> {
+    return this.bookingRepository.findByUserIdWithEvent(userId);
   }
 
   async cancelBooking(id: string, userId: string): Promise<Booking> {
