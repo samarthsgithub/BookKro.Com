@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { CATEGORIES } from '../events/categories';
 import { listEvents, type Event } from '../events/events.api';
 
 function LandingPage() {
@@ -17,6 +18,14 @@ function LandingPage() {
   return (
     <div>
       <h1>Discover live events near you</h1>
+
+      <nav aria-label="Browse by category">
+        {CATEGORIES.map((category) => (
+          <Link key={category} to={`/events?category=${encodeURIComponent(category)}`}>
+            {category}
+          </Link>
+        ))}
+      </nav>
 
       {accessToken ? (
         <section>
