@@ -53,6 +53,20 @@ export async function createEvent(input: CreateEventInput): Promise<Event> {
   return data;
 }
 
+export interface UpdateEventInput {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: string;
+  priceCents: number;
+}
+
+export async function updateEvent(id: string, input: UpdateEventInput): Promise<Event> {
+  const { data } = await httpClient.put<Event>(`/events/${id}`, input);
+  return data;
+}
+
 export interface Booking {
   id: string;
   ticketCount: number;
