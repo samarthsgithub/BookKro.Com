@@ -1,27 +1,39 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import App from '../src/App';
+import * as authApi from '../src/features/auth/auth.api';
 import * as bookingsApi from '../src/features/bookings/bookings.api';
 import * as eventsApi from '../src/features/events/events.api';
+import { logInThroughForm } from './helpers/logInThroughForm';
 
+vi.mock('../src/features/auth/auth.api');
 vi.mock('../src/features/bookings/bookings.api');
 vi.mock('../src/features/events/events.api');
 
 describe('App routing', () => {
-  it('renders MyBookings at /my-bookings', () => {
+  beforeEach(() => {
+    vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });
+  });
+
+  it('renders MyBookings at /my-bookings', async () => {
     vi.mocked(bookingsApi.listMyBookings).mockImplementation(() => new Promise(() => {}));
+    const user = userEvent.setup();
     window.history.pushState({}, '', '/my-bookings');
 
     render(<App />);
+    await logInThroughForm(user);
 
-    expect(screen.getByText(/loading bookings/i)).toBeInTheDocument();
+    expect(await screen.findByText(/loading bookings/i)).toBeInTheDocument();
   });
 
-  it('renders AdminEvents at /admin', () => {
+  it('renders AdminEvents at /admin', async () => {
     vi.mocked(eventsApi.listEvents).mockImplementation(() => new Promise(() => {}));
+    const user = userEvent.setup();
     window.history.pushState({}, '', '/admin');
 
     render(<App />);
+    await logInThroughForm(user);
 
-    expect(screen.getByText(/loading events/i)).toBeInTheDocument();
+    expect(await screen.findByText(/loading events/i)).toBeInTheDocument();
   });
 });
