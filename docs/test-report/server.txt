@@ -1,0 +1,373 @@
+watchman warning: Recrawled this watch 1 time, most recently because:
+MustScanSubDirs UserDroppedTo resolve, please review the information on
+https://facebook.github.io/watchman/docs/troubleshooting.html#recrawl
+To clear this warning, run:
+`watchman watch-del '<repo>' ; watchman watch-project '<repo>'`
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/bookings-me.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/auth-login.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/bookings-cancel.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/events-search.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/events-book.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/events-add-seats.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/events-delete.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/auth-register-admin.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/events-list.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/events-update.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/auth-refresh.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/events-create.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/auth-register.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/auth-logout.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/cors.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.require (src/app.ts:4:1)
+      at Object.<anonymous> (tests/integration/health.test.ts:2:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.<anonymous> (tests/unit/authenticate.test.ts:4:1)
+
+  console.error
+    ◇ injected env (6) from .env
+
+      2 | import { z } from "zod";
+      3 |
+    > 4 | dotenv.config();
+        |        ^
+      5 |
+      6 | const envSchema = z.object({
+      7 |   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+      at W (node_modules/dotenv/dist/index.cjs:6:151)
+      at Object.M [as configDotenv] (node_modules/dotenv/dist/index.cjs:6:1119)
+      at Object.Y [as config] (node_modules/dotenv/dist/index.cjs:6:1226)
+      at Object.config (src/config/env.ts:4:8)
+      at Object.<anonymous> (tests/unit/require-admin.test.ts:4:1)
+
+------------------------------|---------|----------|---------|---------|-------------------
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------------------|---------|----------|---------|---------|-------------------
+All files                     |   98.04 |       90 |     100 |   98.01 |                   
+ src                          |     100 |      100 |     100 |     100 |                   
+  app.ts                      |     100 |      100 |     100 |     100 |                   
+ src/config                   |    87.5 |       75 |     100 |   86.66 |                   
+  env.ts                      |   84.61 |       75 |     100 |   83.33 | 20,26             
+  prisma.ts                   |     100 |      100 |     100 |     100 |                   
+ src/middleware               |   93.93 |    83.33 |     100 |   93.33 |                   
+  authenticate.ts             |     100 |      100 |     100 |     100 |                   
+  error-handler.ts            |   83.33 |    66.66 |     100 |   81.81 | 19-20             
+  require-admin.ts            |     100 |      100 |     100 |     100 |                   
+ src/modules/auth             |   98.34 |       84 |     100 |   98.34 |                   
+  auth.constants.ts           |     100 |      100 |     100 |     100 |                   
+  auth.controller.ts          |   97.82 |    66.66 |     100 |   97.82 | 92                
+  auth.routes.ts              |     100 |      100 |     100 |     100 |                   
+  auth.service.ts             |   97.77 |    89.47 |     100 |   97.77 | 94                
+  auth.validation.ts          |     100 |      100 |     100 |     100 |                   
+  refresh-token.repository.ts |     100 |      100 |     100 |     100 |                   
+  user.repository.ts          |     100 |      100 |     100 |     100 |                   
+ src/modules/bookings         |   98.78 |      100 |     100 |   98.78 |                   
+  booking.controller.ts       |   95.45 |      100 |     100 |   95.45 | 26                
+  booking.repository.ts       |     100 |      100 |     100 |     100 |                   
+  booking.routes.ts           |     100 |      100 |     100 |     100 |                   
+  booking.service.ts          |     100 |      100 |     100 |     100 |                   
+  booking.validation.ts       |     100 |      100 |     100 |     100 |                   
+ src/modules/events           |   99.07 |    93.54 |     100 |   99.07 |                   
+  event.controller.ts         |   97.36 |      100 |     100 |   97.36 | 30                
+  event.repository.ts         |     100 |       95 |     100 |     100 | 74                
+  event.routes.ts             |     100 |      100 |     100 |     100 |                   
+  event.service.ts            |     100 |     87.5 |     100 |     100 | 52                
+  event.validation.ts         |     100 |      100 |     100 |     100 |                   
+ src/utils                    |     100 |      100 |     100 |     100 |                   
+  app-error.ts                |     100 |      100 |     100 |     100 |                   
+  clock.ts                    |     100 |      100 |     100 |     100 |                   
+  escape-like.ts              |     100 |      100 |     100 |     100 |                   
+  password.ts                 |     100 |      100 |     100 |     100 |                   
+  tokens.ts                   |     100 |      100 |     100 |     100 |                   
+------------------------------|---------|----------|---------|---------|-------------------
+Test Suites: 19 passed, 19 total
+Tests:       95 passed, 95 total
+Snapshots:   0 total
+Time:        13.475 s, estimated 14 s
+Ran all test suites.

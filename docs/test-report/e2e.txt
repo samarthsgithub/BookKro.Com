@@ -1,0 +1,9 @@
+
+Running 4 tests using 2 workers
+
+  ✓  1 [mobile] › e2e/booking-journey.spec.mjs:21:1 › admin publishes an event; a new visitor finds it, books, reloads and cancels (6.8s)
+  ✓  2 [desktop] › e2e/booking-journey.spec.mjs:21:1 › admin publishes an event; a new visitor finds it, books, reloads and cancels (7.8s)
+  ✓  4 [desktop] › e2e/booking-journey.spec.mjs:88:1 › unknown pages show a not-found page (880ms)
+  ✓  3 [mobile] › e2e/booking-journey.spec.mjs:88:1 › unknown pages show a not-found page (1.9s)
+
+  4 passed (11.9s)
