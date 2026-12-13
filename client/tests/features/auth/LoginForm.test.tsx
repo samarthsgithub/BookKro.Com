@@ -27,10 +27,10 @@ function renderLoginForm() {
             }
           />
           <Route
-            path="/"
+            path="/events"
             element={
               <>
-                <p>Home</p>
+                <p>Events page</p>
                 <AuthProbe />
               </>
             }
@@ -50,7 +50,7 @@ describe('LoginForm', () => {
     expect(screen.getByRole('button', { name: /log in/i })).toBeInTheDocument();
   });
 
-  it('logs in, stores the access token, and navigates away from login', async () => {
+  it('logs in, stores the access token, and navigates to the events page', async () => {
     vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });
     const user = userEvent.setup();
     renderLoginForm();
@@ -60,7 +60,7 @@ describe('LoginForm', () => {
     await user.click(screen.getByRole('button', { name: /log in/i }));
 
     expect(authApi.login).toHaveBeenCalledWith({ email: 'user@example.com', password: 'Str0ng!Pass' });
-    expect(await screen.findByText('Home')).toBeInTheDocument();
+    expect(await screen.findByText('Events page')).toBeInTheDocument();
     expect(screen.getByText('abc123')).toBeInTheDocument();
   });
 
@@ -93,6 +93,6 @@ describe('LoginForm', () => {
     expect(screen.getByRole('button', { name: /logging in/i })).toBeDisabled();
 
     resolveLogin({ accessToken: 'abc123' });
-    expect(await screen.findByText('Home')).toBeInTheDocument();
+    expect(await screen.findByText('Events page')).toBeInTheDocument();
   });
 });

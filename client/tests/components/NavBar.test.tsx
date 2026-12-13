@@ -52,6 +52,19 @@ describe('NavBar', () => {
     expect(screen.getByRole('link', { name: /admin/i })).toBeInTheDocument();
   });
 
+  it('links Events to the /events page', () => {
+    vi.mocked(useAuth).mockReturnValue({
+      accessToken: null,
+      isAdmin: false,
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+
+    render(<NavBar />, { wrapper: MemoryRouter });
+
+    expect(screen.getByRole('link', { name: /^events$/i })).toHaveAttribute('href', '/events');
+  });
+
   it('calls logout when Log out is clicked', async () => {
     const logout = vi.fn();
     vi.mocked(useAuth).mockReturnValue({
