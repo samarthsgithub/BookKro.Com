@@ -28,3 +28,7 @@ export async function login(input: LoginInput): Promise<LoginResult> {
   const { data } = await httpClient.post<LoginResult>('/auth/login', input);
   return data;
 }
+
+export async function logout(): Promise<void> {
+  await httpClient.post('/auth/logout');
+}

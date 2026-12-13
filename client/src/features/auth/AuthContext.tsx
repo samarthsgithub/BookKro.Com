@@ -1,11 +1,12 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { login as loginApi } from './auth.api';
+import { login as loginApi, logout as logoutApi } from './auth.api';
 import { setAccessToken as setHttpClientAccessToken } from '../../lib/httpClient';
 
 interface AuthContextValue {
   accessToken: string | null;
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -30,8 +31,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAdmin(decodeRole(result.accessToken) === 'ADMIN');
   }
 
+  async function logout() {
+    await logoutApi();
+    setAccessToken(null);
+    setHttpClientAccessToken(null);
+    setIsAdmin(false);
+  }
+
   return (
-    <AuthContext.Provider value={{ accessToken, isAdmin, login }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ accessToken, isAdmin, login, logout }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 
