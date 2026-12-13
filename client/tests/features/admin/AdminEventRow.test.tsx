@@ -56,4 +56,21 @@ describe('AdminEventRow', () => {
     expect(eventsApi.addSeats).toHaveBeenCalledWith('1', 20);
     expect(await screen.findByText(/120/)).toBeInTheDocument();
   });
+
+  it('shows an edit form when Edit is clicked, and updates the row in place on save', async () => {
+    const updated = { ...baseEvent, name: 'Concert (updated)' };
+    vi.mocked(eventsApi.updateEvent).mockResolvedValue(updated);
+    const onDeleted = vi.fn();
+    const user = userEvent.setup();
+    render(<AdminEventRow event={baseEvent} onDeleted={onDeleted} />);
+
+    await user.click(screen.getByRole('button', { name: /^edit$/i }));
+    await user.clear(screen.getByLabelText(/^name$/i));
+    await user.type(screen.getByLabelText(/^name$/i), 'Concert (updated)');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(eventsApi.updateEvent).toHaveBeenCalled();
+    expect(await screen.findByText('Concert (updated)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /save changes/i })).not.toBeInTheDocument();
+  });
 });
