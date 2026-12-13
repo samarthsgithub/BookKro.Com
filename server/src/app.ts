@@ -1,5 +1,7 @@
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import express from "express";
+import { corsOrigins } from "./config/env";
 import { prisma } from "./config/prisma";
 import { errorHandler } from "./middleware/error-handler";
 import { authRouter } from "./modules/auth/auth.routes";
@@ -8,6 +10,7 @@ import { eventsRouter } from "./modules/events/event.routes";
 
 export const app = express();
 
+app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
