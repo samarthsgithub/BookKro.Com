@@ -1,5 +1,5 @@
 import { httpClient } from '../../../src/lib/httpClient';
-import { bookEvent, createEvent, listEvents, searchEvents } from '../../../src/features/events/events.api';
+import { bookEvent, createEvent, listEvents, searchEvents, updateEvent } from '../../../src/features/events/events.api';
 
 vi.mock('../../../src/lib/httpClient');
 
@@ -61,6 +61,26 @@ describe('createEvent', () => {
 
     expect(httpClient.post).toHaveBeenCalledWith('/events', input);
     expect(result).toEqual(created);
+  });
+});
+
+describe('updateEvent', () => {
+  it('puts the changes to PUT /events/:id and returns the updated event', async () => {
+    const input = {
+      eventCode: 'EVT2',
+      name: 'Festival (updated)',
+      venue: 'Park',
+      category: 'Music',
+      dateTime: '2026-02-01T20:00:00.000Z',
+      priceCents: 3500,
+    };
+    const updated = { id: '2', ...input, seatsAvailable: 50 };
+    vi.mocked(httpClient.put).mockResolvedValue({ data: updated });
+
+    const result = await updateEvent('2', input);
+
+    expect(httpClient.put).toHaveBeenCalledWith('/events/2', input);
+    expect(result).toEqual(updated);
   });
 });
 
