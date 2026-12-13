@@ -123,3 +123,12 @@ local dev, this required adding CORS (allow-listing `CORS_ORIGIN`, a new env var
 refresh cookie to `sameSite: "none"` in production (still `secure`, still `httpOnly`). UptimeRobot
 hits `GET /api/health` on an interval short enough to keep the free-tier Render instance from
 spinning down, and doubles as uptime monitoring.
+
+## P. Frontend visual design
+> "Bold/vibrant" for style; "Yes, add lucide-react (Recommended)" for icons
+
+The client had Tailwind installed since scaffolding but no component ever actually used it - every
+screen was plain unstyled HTML, since each slice was scoped to behaviour only. This slice (treated
+as its own, no new backend behaviour) applies a bold/vibrant visual design throughout: saturated
+accent color, gradients, stronger visual accents, mobile-first responsive layouts. Adds
+`lucide-react` (small, tree-shakeable) for nav/button icons instead of text-only controls.
