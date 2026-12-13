@@ -1,9 +1,11 @@
 import { CheckCircle2, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import ErrorMessage from '../../components/ErrorMessage';
 import PageContainer from '../../components/PageContainer';
 import { getErrorMessage } from '../../lib/errors';
 import { register } from './auth.api';
+import { useAuth } from './AuthContext';
 
 const inputClasses =
   'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-slate-900 shadow-sm transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30';
@@ -11,20 +13,33 @@ const inputClasses =
 function RegisterForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [success, setSuccess] = useState(false);
+  const [autoLoginFailed, setAutoLoginFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setAutoLoginFailed(false);
     setIsSubmitting(true);
+
     try {
       await register({ email, password });
-      setSuccess(true);
     } catch (err) {
       setError(getErrorMessage(err));
-    } finally {
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Decision T: sign the new user straight in with the credentials they just chose.
+    try {
+      await login(email, password);
+      navigate('/events', { replace: true });
+    } catch {
+      // The account exists even though this login failed, so don't show it as a registration error.
+      setAutoLoginFailed(true);
       setIsSubmitting(false);
     }
   }
@@ -75,10 +90,16 @@ function RegisterForm() {
             {isSubmitting ? 'Registering...' : 'Register'}
           </button>
 
-          {success && (
+          {autoLoginFailed && (
             <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
               <CheckCircle2 className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-              Registration successful.
+              <span>
+                Your account was created, but we couldn't sign you in automatically. Please{' '}
+                <Link to="/login" className="font-semibold underline">
+                  log in
+                </Link>
+                .
+              </span>
             </p>
           )}
           {error && <ErrorMessage>{error}</ErrorMessage>}
