@@ -1,5 +1,12 @@
 import { httpClient } from '../../../src/lib/httpClient';
-import { bookEvent, createEvent, listEvents, searchEvents, updateEvent } from '../../../src/features/events/events.api';
+import {
+  bookEvent,
+  createEvent,
+  deleteEvent,
+  listEvents,
+  searchEvents,
+  updateEvent,
+} from '../../../src/features/events/events.api';
 
 vi.mock('../../../src/lib/httpClient');
 
@@ -81,6 +88,16 @@ describe('updateEvent', () => {
 
     expect(httpClient.put).toHaveBeenCalledWith('/events/2', input);
     expect(result).toEqual(updated);
+  });
+});
+
+describe('deleteEvent', () => {
+  it('sends DELETE /events/:id', async () => {
+    vi.mocked(httpClient.delete).mockResolvedValue({ data: { message: 'Event deleted.' } });
+
+    await deleteEvent('2');
+
+    expect(httpClient.delete).toHaveBeenCalledWith('/events/2');
   });
 });
 
