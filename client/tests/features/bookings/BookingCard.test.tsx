@@ -115,4 +115,13 @@ describe('BookingCard', () => {
     resolveCancel({ ...baseBooking, status: 'CANCELLED' });
     expect(await screen.findByText(/cancelled/i)).toBeInTheDocument();
   });
+
+  it('still renders the booking when the API returns it without event details (e.g. an older backend)', () => {
+    const { event: _omitted, ...bare } = baseBooking;
+
+    render(<BookingCard booking={bare as Booking} />);
+
+    expect(screen.getByRole('heading', { name: /event details unavailable/i })).toBeInTheDocument();
+    expect(screen.getByText('$50.00')).toBeInTheDocument();
+  });
 });
