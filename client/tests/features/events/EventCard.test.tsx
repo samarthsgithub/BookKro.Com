@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import EventCard from '../../../src/features/events/EventCard';
 import * as eventsApi from '../../../src/features/events/events.api';
 import type { Event } from '../../../src/features/events/events.api';
@@ -17,23 +18,27 @@ const baseEvent: Event = {
   seatsAvailable: 100,
 };
 
+function renderCard(event: Event) {
+  return render(<EventCard event={event} />, { wrapper: MemoryRouter });
+}
+
 describe('EventCard', () => {
   it('renders a ticket-count input and a Book button', () => {
-    render(<EventCard event={baseEvent} />);
+    renderCard(baseEvent);
 
     expect(screen.getByLabelText(/ticket/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /book/i })).toBeInTheDocument();
   });
 
   it('disables the Book button and shows a reason when the event is sold out', () => {
-    render(<EventCard event={{ ...baseEvent, seatsAvailable: 0 }} />);
+    renderCard({ ...baseEvent, seatsAvailable: 0 });
 
     expect(screen.getByRole('button', { name: /book/i })).toBeDisabled();
     expect(screen.getByText(/sold out/i)).toBeInTheDocument();
   });
 
   it('disables the Book button and shows a reason when the event has already started', () => {
-    render(<EventCard event={{ ...baseEvent, dateTime: '2000-01-01T00:00:00.000Z' }} />);
+    renderCard({ ...baseEvent, dateTime: '2000-01-01T00:00:00.000Z' });
 
     expect(screen.getByRole('button', { name: /book/i })).toBeDisabled();
     expect(screen.getByText(/already started/i)).toBeInTheDocument();
@@ -47,7 +52,7 @@ describe('EventCard', () => {
       status: 'CONFIRMED',
     });
     const user = userEvent.setup();
-    render(<EventCard event={baseEvent} />);
+    renderCard(baseEvent);
 
     await user.clear(screen.getByLabelText(/ticket/i));
     await user.type(screen.getByLabelText(/ticket/i), '2');
@@ -62,7 +67,7 @@ describe('EventCard', () => {
       response: { data: { error: { code: 'INSUFFICIENT_SEATS', message: 'Not enough seats available.' } } },
     });
     const user = userEvent.setup();
-    render(<EventCard event={baseEvent} />);
+    renderCard(baseEvent);
 
     await user.click(screen.getByRole('button', { name: /book/i }));
 
@@ -75,7 +80,7 @@ describe('EventCard', () => {
       () => new Promise((resolve) => { resolveBook = resolve; }),
     );
     const user = userEvent.setup();
-    render(<EventCard event={baseEvent} />);
+    renderCard(baseEvent);
 
     await user.click(screen.getByRole('button', { name: /book/i }));
 
@@ -83,5 +88,46 @@ describe('EventCard', () => {
 
     resolveBook({ id: 'b1', ticketCount: 1, totalPriceCents: 2500, status: 'CONFIRMED' });
     expect(await screen.findByText(/booked/i)).toBeInTheDocument();
+  });
+
+  it('shows the total price for the chosen number of tickets', async () => {
+    const user = userEvent.setup();
+    renderCard(baseEvent);
+
+    expect(screen.getByText('Total $25.00')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /more tickets/i }));
+
+    expect(screen.getByLabelText(/ticket/i)).toHaveValue(2);
+    expect(screen.getByText('Total $50.00')).toBeInTheDocument();
+  });
+
+  it('does not let the ticket count go above the seats available or below 1', async () => {
+    const user = userEvent.setup();
+    renderCard({ ...baseEvent, seatsAvailable: 2 });
+
+    expect(screen.getByRole('button', { name: /fewer tickets/i })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /more tickets/i }));
+
+    expect(screen.getByLabelText(/ticket/i)).toHaveValue(2);
+    expect(screen.getByRole('button', { name: /more tickets/i })).toBeDisabled();
+  });
+
+  it('warns when only a few seats are left', () => {
+    renderCard({ ...baseEvent, seatsAvailable: 3 });
+
+    expect(screen.getByText(/only 3 seats left/i)).toBeInTheDocument();
+  });
+
+  it('after booking, updates the seats left and links to My Bookings', async () => {
+    vi.mocked(eventsApi.bookEvent).mockResolvedValue({ id: 'b1', ticketCount: 2, totalPriceCents: 5000, status: 'CONFIRMED' });
+    const user = userEvent.setup();
+    renderCard({ ...baseEvent, seatsAvailable: 5 });
+
+    await user.click(screen.getByRole('button', { name: /more tickets/i }));
+    await user.click(screen.getByRole('button', { name: /book/i }));
+
+    expect(await screen.findByText(/booked 2 tickets/i)).toBeInTheDocument();
+    expect(screen.getByText(/only 3 seats left/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /view my bookings/i })).toHaveAttribute('href', '/my-bookings');
   });
 });
