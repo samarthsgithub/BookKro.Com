@@ -5,6 +5,7 @@ import AdminEvents from './features/admin/AdminEvents';
 import { AuthProvider } from './features/auth/AuthContext';
 import LoginForm from './features/auth/LoginForm';
 import RegisterForm from './features/auth/RegisterForm';
+import RequireAuth from './features/auth/RequireAuth';
 import MyBookings from './features/bookings/MyBookings';
 import EventList from './features/events/EventList';
 import LandingPage from './features/landing/LandingPage';
@@ -18,11 +19,11 @@ function App() {
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<LandingPage />} />
-              <Route path="/events" element={<EventList />} />
+              <Route path="/events" element={<RequireAuth><EventList /></RequireAuth>} />
               <Route path="/login" element={<LoginForm />} />
               <Route path="/register" element={<RegisterForm />} />
-              <Route path="/my-bookings" element={<MyBookings />} />
-              <Route path="/admin" element={<AdminEvents />} />
+              <Route path="/my-bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
+              <Route path="/admin" element={<RequireAuth><AdminEvents /></RequireAuth>} />
             </Routes>
           </main>
           <Footer />
