@@ -37,4 +37,19 @@ describe('App routing', () => {
 
     expect(await screen.findByText(/loading events/i)).toBeInTheDocument();
   });
+
+  it('returns to the home page when logging out from a protected page', async () => {
+    vi.mocked(authApi.logout).mockResolvedValue(undefined);
+    vi.mocked(bookingsApi.listMyBookings).mockImplementation(() => new Promise(() => {}));
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/my-bookings');
+
+    render(<App />);
+    await logInThroughForm(user);
+    await screen.findByText(/loading bookings/i);
+    await user.click(screen.getByRole('button', { name: /log out/i }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: /discover/i })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
 });
