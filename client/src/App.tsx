@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import ErrorBoundary from './components/ErrorBoundary';
 import Footer from './components/Footer';
 import NavBar from './components/NavBar';
 import NotFound from './components/NotFound';
@@ -21,6 +22,7 @@ function App() {
         <div className="flex min-h-screen flex-col">
           <NavBar />
           <main className="flex-1">
+            <ErrorBoundary>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/events" element={<RequireAuth><EventList /></RequireAuth>} />
@@ -30,6 +32,7 @@ function App() {
               <Route path="/admin" element={<RequireAuth><AdminEvents /></RequireAuth>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </ErrorBoundary>
           </main>
           <Footer />
         </div>

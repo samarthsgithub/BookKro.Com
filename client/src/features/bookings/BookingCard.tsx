@@ -13,9 +13,18 @@ function BookingCard({ booking }: { booking: Booking }) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
-  const { event } = booking;
+  // Older API versions returned bookings without the event summary; degrade instead of crashing.
+  const event = booking.event ?? {
+    id: booking.eventId,
+    eventCode: '',
+    name: 'Event details unavailable',
+    venue: '—',
+    category: '',
+    dateTime: '',
+  };
+  const hasEventDetails = Boolean(booking.event);
   const isCancelled = status === 'CANCELLED';
-  const hasStarted = new Date(event.dateTime) <= new Date();
+  const hasStarted = hasEventDetails && new Date(event.dateTime) <= new Date();
   const { gradient, Icon } = getCategoryStyle(event.category);
   const ticketLabel = `${booking.ticketCount} ${booking.ticketCount === 1 ? 'ticket' : 'tickets'}`;
 
@@ -54,7 +63,7 @@ function BookingCard({ booking }: { booking: Booking }) {
             <h3 className="truncate text-lg font-bold text-ink-900">{event.name}</h3>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
               <CalendarClock className="h-4 w-4 flex-none text-brand-500" aria-hidden="true" />
-              {formatEventDate(event.dateTime)}
+              {hasEventDetails ? formatEventDate(event.dateTime) : 'Date unavailable'}
             </p>
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-500">
               <MapPin className="h-4 w-4 flex-none text-brand-500" aria-hidden="true" />

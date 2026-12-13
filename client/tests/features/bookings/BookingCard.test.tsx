@@ -117,9 +117,9 @@ describe('BookingCard', () => {
   });
 
   it('still renders the booking when the API returns it without event details (e.g. an older backend)', () => {
-    const { event: _omitted, ...bare } = baseBooking;
+    const bare = { ...baseBooking, event: undefined } as unknown as Booking;
 
-    render(<BookingCard booking={bare as Booking} />);
+    render(<BookingCard booking={bare} />);
 
     expect(screen.getByRole('heading', { name: /event details unavailable/i })).toBeInTheDocument();
     expect(screen.getByText('$50.00')).toBeInTheDocument();

@@ -10,8 +10,11 @@ import { listMyBookings, type Booking } from './bookings.api';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 function isUpcoming(booking: Booking, now: Date) {
-  return booking.status !== 'CANCELLED' && new Date(booking.event.dateTime) > now;
+  // Without event details (older API) treat confirmed bookings as upcoming so they stay cancellable.
+  return booking.status !== 'CANCELLED' && (!booking.event || new Date(booking.event.dateTime) > now);
 }
+
+const eventDate = (booking: Booking) => booking.event?.dateTime ?? '';
 
 function MyBookings() {
   useDocumentTitle('My bookings');
@@ -63,10 +66,10 @@ function MyBookings() {
     // Upcoming: soonest first. Past & cancelled: most recent event first.
     const upcoming = bookings
       .filter((b) => isUpcoming(b, now))
-      .sort((a, b) => a.event.dateTime.localeCompare(b.event.dateTime));
+      .sort((a, b) => eventDate(a).localeCompare(eventDate(b)));
     const past = bookings
       .filter((b) => !isUpcoming(b, now))
-      .sort((a, b) => b.event.dateTime.localeCompare(a.event.dateTime));
+      .sort((a, b) => eventDate(b).localeCompare(eventDate(a)));
 
     return (
       <div className="flex flex-col gap-10">
