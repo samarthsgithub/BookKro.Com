@@ -2,7 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { getErrorMessage } from '../../lib/errors';
 import { createEvent, updateEvent, type Event } from '../events/events.api';
 
-function AdminEventForm({ event }: { event?: Event } = {}) {
+function AdminEventForm({
+  event,
+  onSaved,
+}: { event?: Event; onSaved?: (event: Event) => void } = {}) {
   const [eventCode, setEventCode] = useState(event?.eventCode ?? '');
   const [name, setName] = useState(event?.name ?? '');
   const [venue, setVenue] = useState(event?.venue ?? '');
@@ -20,12 +23,11 @@ function AdminEventForm({ event }: { event?: Event } = {}) {
     setIsSubmitting(true);
     try {
       const fields = { eventCode, name, venue, category, dateTime, priceCents: Number(priceCents) };
-      if (event) {
-        await updateEvent(event.id, fields);
-      } else {
-        await createEvent({ ...fields, seats: Number(seats) });
-      }
+      const saved = event
+        ? await updateEvent(event.id, fields)
+        : await createEvent({ ...fields, seats: Number(seats) });
       setSuccess(true);
+      onSaved?.(saved);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
