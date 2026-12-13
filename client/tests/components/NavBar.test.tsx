@@ -1,10 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import NavBar from '../../src/components/NavBar';
 import { useAuth } from '../../src/features/auth/AuthContext';
 
 vi.mock('../../src/features/auth/AuthContext');
+
+function LocationProbe() {
+  const location = useLocation();
+  return <p>at: {location.pathname + location.search}</p>;
+}
 
 describe('NavBar', () => {
   it('shows Login and Register links when logged out', () => {
@@ -63,6 +68,28 @@ describe('NavBar', () => {
     render(<NavBar />, { wrapper: MemoryRouter });
 
     expect(screen.getByRole('link', { name: /^events$/i })).toHaveAttribute('href', '/events');
+  });
+
+  it('submitting the search box navigates to /events with the query as ?name=', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      accessToken: 'token',
+      isAdmin: false,
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <NavBar />
+        <Routes>
+          <Route path="*" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await user.type(screen.getByRole('searchbox', { name: /search events/i }), 'Jazz Night{Enter}');
+
+    expect(await screen.findByText('at: /events?name=Jazz+Night')).toBeInTheDocument();
   });
 
   it('calls logout when Log out is clicked', async () => {
