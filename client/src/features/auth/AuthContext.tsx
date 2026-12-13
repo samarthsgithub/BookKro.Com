@@ -1,10 +1,12 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { login as loginApi, logout as logoutApi } from './auth.api';
-import { setAccessToken as setHttpClientAccessToken } from '../../lib/httpClient';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { login as loginApi, logout as logoutApi, refresh as refreshApi } from './auth.api';
+import { setAccessToken as setHttpClientAccessToken, setRefreshHandler } from '../../lib/httpClient';
 
 interface AuthContextValue {
   accessToken: string | null;
   isAdmin: boolean;
+  /** True while the initial session restore (from the refresh cookie) is in flight. */
+  isRestoring: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -23,23 +25,48 @@ function decodeRole(token: string): string | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(true);
+
+  const applyToken = useCallback((token: string | null) => {
+    setAccessToken(token);
+    setHttpClientAccessToken(token);
+    setIsAdmin(token !== null && decodeRole(token) === 'ADMIN');
+  }, []);
+
+  // Used both on page load and by httpClient when a request gets a 401 (expired access token).
+  const refreshSession = useCallback(async (): Promise<string | null> => {
+    try {
+      const result = await refreshApi();
+      const token = result?.accessToken ?? null;
+      applyToken(token);
+      return token;
+    } catch {
+      applyToken(null);
+      return null;
+    }
+  }, [applyToken]);
+
+  useEffect(() => {
+    setRefreshHandler(refreshSession);
+    refreshSession().finally(() => setIsRestoring(false));
+    return () => setRefreshHandler(null);
+  }, [refreshSession]);
 
   async function login(email: string, password: string) {
     const result = await loginApi({ email, password });
-    setAccessToken(result.accessToken);
-    setHttpClientAccessToken(result.accessToken);
-    setIsAdmin(decodeRole(result.accessToken) === 'ADMIN');
+    applyToken(result.accessToken);
   }
 
   async function logout() {
-    await logoutApi();
-    setAccessToken(null);
-    setHttpClientAccessToken(null);
-    setIsAdmin(false);
+    try {
+      await logoutApi();
+    } finally {
+      applyToken(null);
+    }
   }
 
   return (
-    <AuthContext.Provider value={{ accessToken, isAdmin, login, logout }}>
+    <AuthContext.Provider value={{ accessToken, isAdmin, isRestoring, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

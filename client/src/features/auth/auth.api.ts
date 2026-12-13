@@ -32,3 +32,9 @@ export async function login(input: LoginInput): Promise<LoginResult> {
 export async function logout(): Promise<void> {
   await httpClient.post('/auth/logout');
 }
+
+/** Exchanges the httpOnly refresh cookie for a new access token (the cookie is rotated). */
+export async function refresh(): Promise<LoginResult> {
+  const { data } = await httpClient.post<LoginResult>('/auth/refresh');
+  return data;
+}

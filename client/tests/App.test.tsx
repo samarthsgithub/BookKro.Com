@@ -12,6 +12,7 @@ vi.mock('../src/features/events/events.api');
 
 describe('App routing', () => {
   beforeEach(() => {
+    vi.mocked(authApi.refresh).mockRejectedValue(new Error('no refresh cookie'));
     vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });
   });
 

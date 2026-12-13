@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import Spinner from '../../components/Spinner';
 import { useAuth } from './AuthContext';
 
 /**
@@ -7,8 +8,12 @@ import { useAuth } from './AuthContext';
  * LoginForm can bring them back. Convenience only: the API enforces auth.
  */
 function RequireAuth({ children }: { children: ReactNode }) {
-  const { accessToken } = useAuth();
+  const { accessToken, isRestoring } = useAuth();
   const location = useLocation();
+
+  if (isRestoring) {
+    return <Spinner label="Checking your session..." />;
+  }
 
   if (!accessToken) {
     return <Navigate to="/login" replace state={{ from: location }} />;

@@ -42,6 +42,7 @@ describe('App', () => {
   });
 
   it('renders the event list at /events after logging in', async () => {
+    vi.mocked(authApi.refresh).mockRejectedValue(new Error('no refresh cookie'));
     vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });
     vi.mocked(eventsApi.listEvents).mockImplementation(() => new Promise(() => {}));
     const user = userEvent.setup();
