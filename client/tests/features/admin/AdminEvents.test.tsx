@@ -63,7 +63,8 @@ describe('AdminEvents', () => {
 
     render(<AdminEvents />);
     await screen.findByText('Concert');
-    await user.click(screen.getByRole('button', { name: /delete/i }));
+    await user.click(screen.getByRole('button', { name: /^delete$/i }));
+    await user.click(screen.getByRole('button', { name: /yes, delete/i }));
 
     expect(await screen.findByText(/no events/i)).toBeInTheDocument();
   });
@@ -78,12 +79,26 @@ describe('AdminEvents', () => {
     await user.type(screen.getByLabelText(/event code/i), 'EVT1');
     await user.type(screen.getByLabelText(/^name$/i), 'Concert');
     await user.type(screen.getByLabelText(/venue/i), 'Arena');
-    await user.type(screen.getByLabelText(/category/i), 'Music');
-    await user.type(screen.getByLabelText(/date.*time/i), '2026-06-01T20:00');
-    await user.type(screen.getByLabelText(/price/i), '2500');
+    await user.selectOptions(screen.getByLabelText(/category/i), 'Music');
+    await user.type(screen.getByLabelText(/date.*time/i), '2099-06-01T20:00');
+    await user.type(screen.getByLabelText(/price/i), '25');
     await user.type(screen.getByLabelText(/seats/i), '100');
     await user.click(screen.getByRole('button', { name: /create event/i }));
 
     expect(await screen.findByText('Concert')).toBeInTheDocument();
+  });
+
+  it('loads further pages of events with "Load more"', async () => {
+    vi.mocked(eventsApi.listEvents)
+      .mockResolvedValueOnce({ events: [soleEvent], page: 1, limit: 1, total: 2 })
+      .mockResolvedValueOnce({ events: [{ ...soleEvent, id: '2', name: 'Second Show' }], page: 2, limit: 1, total: 2 });
+    const user = userEvent.setup();
+
+    render(<AdminEvents />);
+    await screen.findByText('Concert');
+    await user.click(screen.getByRole('button', { name: /load more/i }));
+
+    expect(await screen.findByText('Second Show')).toBeInTheDocument();
+    expect(eventsApi.listEvents).toHaveBeenLastCalledWith({ page: 2 });
   });
 });
