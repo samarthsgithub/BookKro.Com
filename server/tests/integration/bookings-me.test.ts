@@ -45,6 +45,28 @@ describe("GET /api/bookings/me", () => {
     });
   });
 
+  it("includes each booking's event details so the client can show what was booked", async () => {
+    const token = await createUserToken("bookings-me-user@example.com");
+    const event = await createEvent({ priceCents: 2000 });
+
+    await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 1 });
+
+    const response = await request(app).get("/api/bookings/me").set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.bookings[0].event).toEqual({
+      id: event.id,
+      eventCode: event.eventCode,
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      dateTime: event.dateTime.toISOString(),
+    });
+  });
+
   it("does not return another user's bookings", async () => {
     const otherToken = await createUserToken("bookings-me-other@example.com");
     const event = await createEvent();
