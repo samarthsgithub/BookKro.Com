@@ -5,6 +5,7 @@ import ErrorMessage from '../../components/ErrorMessage';
 import PageContainer from '../../components/PageContainer';
 import Spinner from '../../components/Spinner';
 import { getErrorMessage } from '../../lib/errors';
+import { CATEGORIES } from './categories';
 import EventCard from './EventCard';
 import { listEvents, searchEvents, type ListEventsResult, type Event } from './events.api';
 
@@ -12,12 +13,13 @@ const inputClasses =
   'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30';
 
 function EventList() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const nameParam = searchParams.get('name') ?? '';
+  const categoryParam = searchParams.get('category') ?? '';
   const [events, setEvents] = useState<Event[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(nameParam);
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState(categoryParam);
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
@@ -28,8 +30,22 @@ function EventList() {
 
   useEffect(() => {
     setName(nameParam);
-    loadEvents(nameParam ? searchEvents({ name: nameParam }) : listEvents());
-  }, [nameParam]);
+    setCategory(categoryParam);
+    const hasFilter = nameParam !== '' || categoryParam !== '';
+    loadEvents(hasFilter ? searchEvents({ name: nameParam, category: categoryParam }) : listEvents());
+  }, [nameParam, categoryParam]);
+
+  function selectCategory(value: string) {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value) {
+        next.set('category', value);
+      } else {
+        next.delete('category');
+      }
+      return next;
+    });
+  }
 
   function handleClear() {
     setName('');
@@ -48,6 +64,19 @@ function EventList() {
   return (
     <PageContainer>
       <h1 className="mb-6 text-3xl font-extrabold text-slate-900">Upcoming events</h1>
+
+      <div>
+        {['', ...CATEGORIES].map((value) => (
+          <button
+            key={value || 'all'}
+            type="button"
+            aria-pressed={categoryParam === value}
+            onClick={() => selectCategory(value)}
+          >
+            {value || 'All'}
+          </button>
+        ))}
+      </div>
 
       <form
         onSubmit={(event) => {
