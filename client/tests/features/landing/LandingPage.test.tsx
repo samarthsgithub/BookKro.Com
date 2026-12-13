@@ -21,6 +21,15 @@ describe('LandingPage', () => {
     expect(eventsApi.listEvents).not.toHaveBeenCalled();
   });
 
+  it('links each category tile to the event list filtered by that category', () => {
+    mockAuth(null);
+
+    render(<LandingPage />, { wrapper: MemoryRouter });
+
+    expect(screen.getByRole('link', { name: /comedy/i })).toHaveAttribute('href', '/events?category=Comedy');
+    expect(screen.getByRole('link', { name: /music/i })).toHaveAttribute('href', '/events?category=Music');
+  });
+
   it('shows recommended events from the API when logged in', async () => {
     mockAuth('token');
     vi.mocked(eventsApi.listEvents).mockResolvedValue({
