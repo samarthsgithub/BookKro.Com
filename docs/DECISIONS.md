@@ -147,3 +147,19 @@ UI layout takes reference from bookmyshow.com (dark top bar with search, hero ba
 tiles, poster-style cards, horizontal rows) using our own "Ticketly" branding, not theirs. Palette
 moves from indigo/fuchsia gradients to a charcoal header/hero with a coral-red primary accent.
 Decision P's other choices (bold style, lucide-react icons) still stand.
+
+## S. Logged-out visitors on protected pages
+> "Redirect to login, then back (Recommended)"
+
+The spec marks the events API as protected, so the API stays as it is. On the client, `/events`,
+`/my-bookings` and `/admin` sit behind a route guard: a logged-out visitor is redirected to
+`/login`, and after logging in lands back on the page they asked for, including its query string
+(e.g. `/events?category=Music`). Without that, those pages rendered and showed the server's
+"authentication required" error.
+
+## T. Sign-up logs the user in
+> "Auto-login on the client (Recommended)"
+
+After a successful register, the client calls the existing login with the same credentials and
+goes to `/events`. No backend or API contract change. If that login call fails, the account
+still exists, so the form says so and points the user to the login page.
