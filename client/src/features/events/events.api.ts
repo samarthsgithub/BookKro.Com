@@ -38,6 +38,21 @@ export async function searchEvents(filters: SearchEventsFilters): Promise<ListEv
   return data;
 }
 
+export interface CreateEventInput {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: string;
+  priceCents: number;
+  seats: number;
+}
+
+export async function createEvent(input: CreateEventInput): Promise<Event> {
+  const { data } = await httpClient.post<Event>('/events', input);
+  return data;
+}
+
 export interface Booking {
   id: string;
   ticketCount: number;
