@@ -1,6 +1,6 @@
 import { LogIn } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, type Location } from 'react-router-dom';
 import ErrorMessage from '../../components/ErrorMessage';
 import PageContainer from '../../components/PageContainer';
 import { getErrorMessage } from '../../lib/errors';
@@ -16,6 +16,9 @@ function LoginForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Set by RequireAuth when it redirects a logged-out visitor here.
+  const from = (location.state as { from?: Location } | null)?.from;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,7 +26,7 @@ function LoginForm() {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      navigate('/events');
+      navigate(from ? from.pathname + from.search : '/events', { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
       setIsSubmitting(false);
