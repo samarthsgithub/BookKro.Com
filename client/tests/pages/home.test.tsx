@@ -65,4 +65,33 @@ describe('App', () => {
     expect(await screen.findByText(/loading events/i)).toBeInTheDocument();
     expect(window.location.pathname).toBe('/events');
   });
+
+  it('shows a not-found page with a way home for an unknown URL', async () => {
+    vi.mocked(authApi.refresh).mockRejectedValue(new Error('no refresh cookie'));
+    window.history.pushState({}, '', '/no-such-page');
+
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: /page not found/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /back to home/i })).toHaveAttribute('href', '/');
+  });
+
+  it('tells a visitor redirected to login why they are there', async () => {
+    vi.mocked(authApi.refresh).mockRejectedValue(new Error('no refresh cookie'));
+    window.history.pushState({}, '', '/my-bookings');
+
+    render(<App />);
+
+    expect(await screen.findByText(/log in to continue/i)).toBeInTheDocument();
+  });
+
+  it('gives each page its own browser tab title', async () => {
+    vi.mocked(authApi.refresh).mockRejectedValue(new Error('no refresh cookie'));
+    window.history.pushState({}, '', '/register');
+
+    render(<App />);
+
+    await screen.findByRole('heading', { name: /create your account/i });
+    expect(document.title).toBe('Create account · Ticketly');
+  });
 });
