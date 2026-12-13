@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import ErrorMessage from '../../components/ErrorMessage';
+import PageContainer from '../../components/PageContainer';
+import Spinner from '../../components/Spinner';
 import { getErrorMessage } from '../../lib/errors';
 import { listEvents, type Event } from '../events/events.api';
 import AdminEventForm from './AdminEventForm';
@@ -23,28 +26,32 @@ function AdminEvents() {
   }
 
   return (
-    <div>
-      <AdminEventForm onSaved={handleCreated} />
+    <PageContainer>
+      <h1 className="mb-6 text-3xl font-extrabold text-slate-900">Manage events</h1>
+
+      <div className="mb-8">
+        <AdminEventForm onSaved={handleCreated} />
+      </div>
 
       {renderContent()}
-    </div>
+    </PageContainer>
   );
 
   function renderContent() {
     if (error) {
-      return <p role="alert">{error}</p>;
+      return <ErrorMessage>{error}</ErrorMessage>;
     }
 
     if (events === null) {
-      return <p>Loading events...</p>;
+      return <Spinner label="Loading events..." />;
     }
 
     if (events.length === 0) {
-      return <p>No events.</p>;
+      return <p className="py-12 text-center text-slate-500">No events.</p>;
     }
 
     return (
-      <ul>
+      <ul className="flex flex-col gap-4">
         {events.map((event) => (
           <AdminEventRow key={event.id} event={event} onDeleted={handleDeleted} />
         ))}
