@@ -23,7 +23,7 @@ function LoginForm() {
     setIsSubmitting(true);
     try {
       await login(email, password);
-      navigate('/');
+      navigate('/events');
     } catch (err) {
       setError(getErrorMessage(err));
       setIsSubmitting(false);

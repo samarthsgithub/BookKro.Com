@@ -18,7 +18,7 @@ function NavBar() {
         </Link>
 
         <div className="flex flex-wrap items-center gap-1">
-          <Link to="/" className={linkClasses}>
+          <Link to="/events" className={linkClasses}>
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
             Events
           </Link>
