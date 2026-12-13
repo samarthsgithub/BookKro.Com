@@ -56,4 +56,33 @@ describe('LandingPage', () => {
     expect(await screen.findByText('Jazz Night')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /sign in/i })).not.toBeInTheDocument();
   });
+
+  it('shows a loading state while recommended events are loading', () => {
+    mockAuth('token');
+    vi.mocked(eventsApi.listEvents).mockImplementation(() => new Promise(() => {}));
+
+    render(<LandingPage />, { wrapper: MemoryRouter });
+
+    expect(screen.getByText(/loading events/i)).toBeInTheDocument();
+  });
+
+  it('shows an empty state when there are no upcoming events', async () => {
+    mockAuth('token');
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+
+    render(<LandingPage />, { wrapper: MemoryRouter });
+
+    expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
+  });
+
+  it('shows the server error message when recommended events fail to load', async () => {
+    mockAuth('token');
+    vi.mocked(eventsApi.listEvents).mockRejectedValue({
+      response: { data: { error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on our end.' } } },
+    });
+
+    render(<LandingPage />, { wrapper: MemoryRouter });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/something went wrong on our end/i);
+  });
 });
