@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AuthProvider, useAuth } from '../../../src/features/auth/AuthContext';
@@ -63,6 +64,21 @@ describe('AuthProvider', () => {
     expect(screen.getByText('restoring: true, accessToken: null')).toBeInTheDocument();
     expect(await screen.findByText('restoring: false, accessToken: restored-token')).toBeInTheDocument();
     expect(setAccessTokenSpy).toHaveBeenCalledWith('restored-token');
+  });
+
+  it('restores with a single refresh call under StrictMode (refresh tokens rotate, so a second call would fail)', async () => {
+    vi.mocked(authApi.refresh).mockResolvedValue({ accessToken: 'restored-token' });
+
+    render(
+      <StrictMode>
+        <AuthProvider>
+          <SessionProbe />
+        </AuthProvider>
+      </StrictMode>,
+    );
+
+    expect(await screen.findByText('restoring: false, accessToken: restored-token')).toBeInTheDocument();
+    expect(authApi.refresh).toHaveBeenCalledTimes(1);
   });
 
   it('finishes restoring logged out when there is no valid refresh cookie', async () => {
