@@ -10,5 +10,7 @@ export default defineConfig({
     globals: true,
     setupFiles: './tests/setup.ts',
     clearMocks: true,
+    // Fixed non-UTC zone (UTC+5:30, no DST) so local <-> UTC date conversions are tested deterministically.
+    env: { TZ: 'Asia/Kolkata' },
   },
 })

@@ -101,6 +101,26 @@ describe('EventList', () => {
     expect(await screen.findByText('Jazz Night')).toBeInTheDocument();
   });
 
+  it('sends the From/To dates as UTC ISO covering the whole of both local days', async () => {
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+    vi.mocked(eventsApi.searchEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+    const user = userEvent.setup();
+    render(<EventList />, { wrapper: MemoryRouter });
+    await screen.findByText(/no upcoming events/i);
+
+    await user.type(screen.getByLabelText(/^from$/i), '2026-06-01');
+    await user.type(screen.getByLabelText(/^to$/i), '2026-06-02');
+    await user.click(screen.getByRole('button', { name: /search/i }));
+
+    // Tests run in Asia/Kolkata (UTC+5:30): local midnight on 1 June is 18:30 UTC on 31 May.
+    expect(eventsApi.searchEvents).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dateFrom: '2026-05-31T18:30:00.000Z',
+        dateTo: '2026-06-02T18:29:59.999Z',
+      }),
+    );
+  });
+
   it('calls listEvents (not searchEvents) when the form is submitted with every filter blank', async () => {
     vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
     const user = userEvent.setup();

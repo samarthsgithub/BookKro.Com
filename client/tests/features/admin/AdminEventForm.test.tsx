@@ -6,7 +6,7 @@ import * as eventsApi from '../../../src/features/events/events.api';
 vi.mock('../../../src/features/events/events.api');
 
 describe('AdminEventForm', () => {
-  it('submits the entered fields to createEvent and shows a success message', async () => {
+  it('submits the entered fields to createEvent, sending the local date and time as UTC ISO', async () => {
     const created = {
       id: '1',
       eventCode: 'EVT1',
@@ -35,21 +35,22 @@ describe('AdminEventForm', () => {
       name: 'Concert',
       venue: 'Arena',
       category: 'Music',
-      dateTime: '2026-06-01T20:00',
+      // 20:00 in the admin's zone (Asia/Kolkata, UTC+5:30 in tests) is 14:30 UTC.
+      dateTime: '2026-06-01T14:30:00.000Z',
       priceCents: 2500,
       seats: 100,
     });
     expect(await screen.findByText(/event created/i)).toBeInTheDocument();
   });
 
-  it('pre-fills from an existing event and submits changes to updateEvent', async () => {
+  it('pre-fills from an existing event, showing its time in local time, and submits changes to updateEvent', async () => {
     const existing = {
       id: '1',
       eventCode: 'EVT1',
       name: 'Concert',
       venue: 'Arena',
       category: 'Music',
-      dateTime: '2026-06-01T20:00',
+      dateTime: '2026-06-01T14:30:00.000Z',
       priceCents: 2500,
       seatsAvailable: 100,
     };
@@ -60,6 +61,7 @@ describe('AdminEventForm', () => {
     render(<AdminEventForm event={existing} />);
 
     expect(screen.getByLabelText(/^name$/i)).toHaveValue('Concert');
+    expect(screen.getByLabelText(/date.*time/i)).toHaveValue('2026-06-01T20:00');
     expect(screen.queryByLabelText(/seats/i)).not.toBeInTheDocument();
     await user.clear(screen.getByLabelText(/^name$/i));
     await user.type(screen.getByLabelText(/^name$/i), 'Concert (updated)');
@@ -70,7 +72,7 @@ describe('AdminEventForm', () => {
       name: 'Concert (updated)',
       venue: 'Arena',
       category: 'Music',
-      dateTime: '2026-06-01T20:00',
+      dateTime: '2026-06-01T14:30:00.000Z',
       priceCents: 2500,
     });
     expect(await screen.findByText(/event updated/i)).toBeInTheDocument();
