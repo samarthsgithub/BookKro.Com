@@ -11,6 +11,7 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(1),
   JWT_REFRESH_SECRET: z.string().min(1),
   ADMIN_SIGNUP_SECRET: z.string().min(1),
+  CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -23,3 +24,5 @@ export const env = parsed.data;
 
 export const databaseUrl =
   env.NODE_ENV === "test" ? env.DATABASE_URL_TEST : env.DATABASE_URL;
+
+export const corsOrigins = env.CORS_ORIGIN.split(",").map((origin) => origin.trim());
