@@ -1,5 +1,6 @@
 import { CalendarDays, LogOut, ShieldCheck, Ticket, UserPlus } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext';
 
 const linkClasses =
@@ -8,6 +9,13 @@ const linkClasses =
 function NavBar() {
   const { accessToken, isAdmin, logout } = useAuth();
   const isLoggedIn = Boolean(accessToken);
+  const [query, setQuery] = useState('');
+  const navigate = useNavigate();
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    navigate(`/events?${new URLSearchParams({ name: query.trim() })}`);
+  }
 
   return (
     <nav className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 shadow-lg">
@@ -16,6 +24,15 @@ function NavBar() {
           <Ticket className="h-6 w-6" aria-hidden="true" />
           Ticketly
         </Link>
+
+        <form role="search" onSubmit={handleSearch}>
+          <input
+            type="search"
+            aria-label="Search events"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </form>
 
         <div className="flex flex-wrap items-center gap-1">
           <Link to="/events" className={linkClasses}>
