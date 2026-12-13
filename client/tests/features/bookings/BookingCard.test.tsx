@@ -13,31 +13,79 @@ const baseBooking: Booking = {
   totalPriceCents: 5000,
   status: 'CONFIRMED',
   createdAt: '2026-01-01T00:00:00.000Z',
+  event: {
+    id: 'e1',
+    eventCode: 'JAZZ01',
+    name: 'Jazz Night',
+    venue: 'Blue Note',
+    category: 'Music',
+    dateTime: '2099-06-01T14:30:00.000Z',
+  },
 };
 
+const pastBooking: Booking = { ...baseBooking, event: { ...baseBooking.event, dateTime: '2020-01-01T14:30:00.000Z' } };
+
+async function confirmCancel(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: /cancel booking/i }));
+  await user.click(screen.getByRole('button', { name: /yes, cancel/i }));
+}
+
 describe('BookingCard', () => {
-  it('renders an enabled Cancel button for a confirmed booking', () => {
+  it('shows what was booked: event, venue, ticket count, total and status', () => {
     render(<BookingCard booking={baseBooking} />);
 
-    expect(screen.getByRole('button', { name: /cancel/i })).toBeEnabled();
+    expect(screen.getByRole('heading', { name: 'Jazz Night' })).toBeInTheDocument();
+    expect(screen.getByText('Blue Note')).toBeInTheDocument();
+    expect(screen.getByText(/2 tickets/i)).toBeInTheDocument();
+    expect(screen.getByText('$50.00')).toBeInTheDocument();
+    expect(screen.getByText(/confirmed/i)).toBeInTheDocument();
   });
 
-  it('disables the Cancel button for an already-cancelled booking', () => {
+  it('renders an enabled Cancel button for a confirmed upcoming booking', () => {
+    render(<BookingCard booking={baseBooking} />);
+
+    expect(screen.getByRole('button', { name: /cancel booking/i })).toBeEnabled();
+  });
+
+  it('does not offer Cancel for an already-cancelled booking', () => {
     render(<BookingCard booking={{ ...baseBooking, status: 'CANCELLED' }} />);
 
-    expect(screen.getByRole('button', { name: /cancel/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
   });
 
-  it('cancels the booking and updates the status in place', async () => {
+  it('disables Cancel with a visible reason once the event has started', () => {
+    render(<BookingCard booking={pastBooking} />);
+
+    expect(screen.getByRole('button', { name: /cancel booking/i })).toBeDisabled();
+    expect(screen.getByText(/this event has already started/i)).toBeInTheDocument();
+  });
+
+  it('asks for confirmation before cancelling, and can be backed out of', async () => {
+    const user = userEvent.setup();
+    render(<BookingCard booking={baseBooking} />);
+
+    await user.click(screen.getByRole('button', { name: /cancel booking/i }));
+
+    expect(screen.getByText(/cancel 2 tickets for jazz night\?/i)).toBeInTheDocument();
+    expect(bookingsApi.cancelBooking).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /keep booking/i }));
+
+    expect(screen.queryByText(/cancel 2 tickets/i)).not.toBeInTheDocument();
+    expect(bookingsApi.cancelBooking).not.toHaveBeenCalled();
+  });
+
+  it('cancels the booking after confirmation and updates the status in place', async () => {
     vi.mocked(bookingsApi.cancelBooking).mockResolvedValue({ ...baseBooking, status: 'CANCELLED' });
     const user = userEvent.setup();
     render(<BookingCard booking={baseBooking} />);
 
-    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    await confirmCancel(user);
 
     expect(bookingsApi.cancelBooking).toHaveBeenCalledWith('b1');
     expect(await screen.findByText(/cancelled/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /cancel/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /cancel booking/i })).not.toBeInTheDocument();
   });
 
   it('shows the server error message when cancelling fails', async () => {
@@ -47,12 +95,12 @@ describe('BookingCard', () => {
     const user = userEvent.setup();
     render(<BookingCard booking={baseBooking} />);
 
-    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    await confirmCancel(user);
 
     expect(await screen.findByText(/this event has already started/i)).toBeInTheDocument();
   });
 
-  it('disables the Cancel button and shows a loading state while cancelling', async () => {
+  it('disables the confirm button and shows a loading state while cancelling', async () => {
     let resolveCancel!: (value: Booking) => void;
     vi.mocked(bookingsApi.cancelBooking).mockImplementation(
       () => new Promise((resolve) => { resolveCancel = resolve; }),
@@ -60,7 +108,7 @@ describe('BookingCard', () => {
     const user = userEvent.setup();
     render(<BookingCard booking={baseBooking} />);
 
-    await user.click(screen.getByRole('button', { name: /cancel/i }));
+    await confirmCancel(user);
 
     expect(screen.getByRole('button', { name: /cancelling/i })).toBeDisabled();
 
