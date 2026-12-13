@@ -18,16 +18,22 @@ export interface ListEventsResult {
   total: number;
 }
 
-export async function listEvents(): Promise<ListEventsResult> {
-  const { data } = await httpClient.get<ListEventsResult>('/events');
+export async function listEvents(options: { page?: number } = {}): Promise<ListEventsResult> {
+  const { data } = options.page
+    ? await httpClient.get<ListEventsResult>('/events', { params: { page: options.page } })
+    : await httpClient.get<ListEventsResult>('/events');
   return data;
 }
 
 export interface SearchEventsFilters {
   name?: string;
+  venue?: string;
   category?: string;
   dateFrom?: string;
   dateTo?: string;
+  priceMin?: number;
+  priceMax?: number;
+  page?: number;
 }
 
 export async function searchEvents(filters: SearchEventsFilters): Promise<ListEventsResult> {

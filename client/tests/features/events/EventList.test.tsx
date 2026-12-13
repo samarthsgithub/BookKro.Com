@@ -242,7 +242,7 @@ describe('EventList', () => {
         <EventList />
         <LocationProbe />
       </>,
-      { wrapper: MemoryRouter },
+      { wrapper: ({ children }) => <MemoryRouter initialEntries={['/events']}>{children}</MemoryRouter> },
     );
     await screen.findByText(/no upcoming events/i);
 
