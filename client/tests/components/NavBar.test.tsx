@@ -107,4 +107,24 @@ describe('NavBar', () => {
 
     expect(logout).toHaveBeenCalled();
   });
+
+  it('returns to the home page after logging out', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      accessToken: 'token',
+      isAdmin: false, isRestoring: false,
+      login: vi.fn(),
+      logout: vi.fn().mockResolvedValue(undefined),
+    });
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={['/my-bookings']}>
+        <NavBar />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+    await user.click(screen.getByRole('button', { name: /log out/i }));
+
+    expect(await screen.findByText('at: /')).toBeInTheDocument();
+  });
 });

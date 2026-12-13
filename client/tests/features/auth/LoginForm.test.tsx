@@ -116,4 +116,21 @@ describe('LoginForm', () => {
     resolveLogin({ accessToken: 'abc123' });
     expect(await screen.findByText('Events page')).toBeInTheDocument();
   });
+
+  it('links to the register page for new users', () => {
+    renderLoginForm();
+
+    expect(screen.getByRole('link', { name: /create an account/i })).toHaveAttribute('href', '/register');
+  });
+
+  it('can reveal the password being typed', async () => {
+    const user = userEvent.setup();
+    renderLoginForm();
+
+    expect(screen.getByLabelText(/password/i)).toHaveAttribute('type', 'password');
+    await user.click(screen.getByRole('button', { name: /^show$/i }));
+
+    expect(screen.getByLabelText(/password/i)).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: /^hide$/i })).toHaveAttribute('aria-pressed', 'true');
+  });
 });

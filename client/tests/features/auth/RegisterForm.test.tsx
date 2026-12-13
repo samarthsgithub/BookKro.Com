@@ -104,4 +104,35 @@ describe('RegisterForm', () => {
     resolveRegister({ id: '1', email: 'new@example.com' });
     expect(await screen.findByText('Events page')).toBeInTheDocument();
   });
+
+  it('shows the password requirements and ticks them off while typing', async () => {
+    const user = userEvent.setup();
+    renderRegisterForm();
+
+    expect(screen.getByLabelText('At least 8 characters: not yet')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/password/i), 'abcD');
+
+    expect(screen.getByLabelText('A lowercase letter: done')).toBeInTheDocument();
+    expect(screen.getByLabelText('An uppercase letter: done')).toBeInTheDocument();
+    expect(screen.getByLabelText('A number: not yet')).toBeInTheDocument();
+    expect(screen.getByLabelText('A symbol: not yet')).toBeInTheDocument();
+  });
+
+  it('does not submit until the password meets every requirement', async () => {
+    const user = userEvent.setup();
+    renderRegisterForm();
+
+    await user.type(screen.getByLabelText(/email/i), 'new@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'weakpass');
+    await user.click(screen.getByRole('button', { name: /register/i }));
+
+    expect(screen.getByText(/password doesn't meet all the requirements yet/i)).toBeInTheDocument();
+    expect(authApi.register).not.toHaveBeenCalled();
+  });
+
+  it('links to the login page for existing users', () => {
+    renderRegisterForm();
+
+    expect(screen.getByRole('link', { name: /log in/i })).toHaveAttribute('href', '/login');
+  });
 });

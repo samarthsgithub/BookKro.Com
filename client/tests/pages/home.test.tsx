@@ -54,4 +54,15 @@ describe('App', () => {
     expect(await screen.findByText(/loading events/i)).toBeInTheDocument();
     expect(window.location.pathname).toBe('/events');
   });
+
+  it.each(['/login', '/register'])('sends an already logged-in visitor at %s to the events page', async (path) => {
+    vi.mocked(authApi.refresh).mockResolvedValue({ accessToken: 'restored-token' });
+    vi.mocked(eventsApi.listEvents).mockImplementation(() => new Promise(() => {}));
+    window.history.pushState({}, '', path);
+
+    render(<App />);
+
+    expect(await screen.findByText(/loading events/i)).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/events');
+  });
 });
