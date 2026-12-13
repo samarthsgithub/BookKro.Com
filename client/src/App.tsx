@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import NavBar from './components/NavBar';
 import AdminEvents from './features/admin/AdminEvents';
 import { AuthProvider } from './features/auth/AuthContext';
 import LoginForm from './features/auth/LoginForm';
@@ -10,6 +11,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <NavBar />
         <Routes>
           <Route path="/" element={<EventList />} />
           <Route path="/login" element={<LoginForm />} />
