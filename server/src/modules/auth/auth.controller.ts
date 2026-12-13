@@ -10,7 +10,11 @@ const REFRESH_TOKEN_COOKIE = "refreshToken";
 const REFRESH_TOKEN_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
   secure: env.NODE_ENV === "production",
-  sameSite: "strict",
+  // "strict"/"lax" cookies are never sent cross-site, and the deployed frontend
+  // (Vercel) and backend (Render) are on different sites, not just different
+  // ports like local dev - "none" (which browsers require to be paired with
+  // secure, already true in production) is what lets the refresh cookie work there.
+  sameSite: env.NODE_ENV === "production" ? "none" : "strict",
 };
 
 export class AuthController {
