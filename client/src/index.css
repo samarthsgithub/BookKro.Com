@@ -2,14 +2,37 @@
 
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #fff1f3;
+  --color-brand-100: #ffe0e6;
+  --color-brand-200: #ffc2cd;
+  --color-brand-500: #f84464;
+  --color-brand-600: #e3335a;
+  --color-brand-700: #c02447;
+
+  --color-ink-950: #171923;
+  --color-ink-900: #1f2230;
+  --color-ink-800: #2b2f3e;
+  --color-ink-700: #333545;
+
+  --color-canvas: #f5f5fa;
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+    @apply bg-canvas font-sans text-ink-900 antialiased;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-fuchsia-600;
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
