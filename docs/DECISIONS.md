@@ -163,3 +163,29 @@ The spec marks the events API as protected, so the API stays as it is. On the cl
 After a successful register, the client calls the existing login with the same credentials and
 goes to `/events`. No backend or API contract change. If that login call fails, the account
 still exists, so the form says so and points the user to the login page.
+
+## U. Production-polish pass (decisions delegated to the AI)
+> "dont ask me for apporvals , decide everything yourself ... if it does not feel or work like a production level website , fix it and commit things urself"
+
+The user handed over the product/UX calls for this pass. Choices made, after walking every feature in
+real Chrome at desktop and phone sizes:
+
+- **Session survives reloads**: the client restores the session from the existing httpOnly refresh
+  cookie on load and retries a request once after a 401 (one shared refresh, since tokens rotate).
+- **Bookings show what was booked**: `GET /bookings/me` includes a fixed event summary (code, name,
+  venue, category, date). Cancelling asks for confirmation; started events show why they can't be
+  cancelled. The client tolerates bookings without the summary (older backend during a deploy).
+- **Booking controls**: a stepper bounded by seats available and a per-booking cap of 10 (a common
+  ticketing limit; the server still enforces seats), with a live total and "only N seats left" at 10
+  or fewer.
+- **Event browsing**: filters (name, venue, dates, price in dollars, category) live in the URL so
+  results survive reloads and can be shared; impossible ranges are explained, not sent; "Load more"
+  pages through results (the API returns 10 per page).
+- **Admin**: category is a dropdown of the site categories (the filters match exactly), price is
+  entered in dollars and stored in cents, the form validates and resets after create, a past date is
+  only rejected for new events or a changed date, and delete asks for confirmation.
+- **Auth pages**: a live password checklist mirroring the server rules, show/hide password,
+  cross-links, logged-in users skip /login and /register, logout returns home.
+- **Resilience and finish**: 404 page, app-wide error boundary, per-page tab titles, scroll to top.
+- **Demo data**: `npm run db:seed` (idempotent; refuses default passwords in production).
+- **End-to-end tests**: Playwright in the installed Chrome (`npm run test:e2e`), see `client/e2e/README.md`.
