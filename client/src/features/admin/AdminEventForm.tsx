@@ -1,33 +1,30 @@
 import { useState, type FormEvent } from 'react';
 import { getErrorMessage } from '../../lib/errors';
-import { createEvent } from '../events/events.api';
+import { createEvent, updateEvent, type Event } from '../events/events.api';
 
-function AdminEventForm() {
-  const [eventCode, setEventCode] = useState('');
-  const [name, setName] = useState('');
-  const [venue, setVenue] = useState('');
-  const [category, setCategory] = useState('');
-  const [dateTime, setDateTime] = useState('');
-  const [priceCents, setPriceCents] = useState('');
+function AdminEventForm({ event }: { event?: Event } = {}) {
+  const [eventCode, setEventCode] = useState(event?.eventCode ?? '');
+  const [name, setName] = useState(event?.name ?? '');
+  const [venue, setVenue] = useState(event?.venue ?? '');
+  const [category, setCategory] = useState(event?.category ?? '');
+  const [dateTime, setDateTime] = useState(event?.dateTime ?? '');
+  const [priceCents, setPriceCents] = useState(event ? String(event.priceCents) : '');
   const [seats, setSeats] = useState('');
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit(formEvent: FormEvent<HTMLFormElement>) {
+    formEvent.preventDefault();
     setError(null);
     setIsSubmitting(true);
     try {
-      await createEvent({
-        eventCode,
-        name,
-        venue,
-        category,
-        dateTime,
-        priceCents: Number(priceCents),
-        seats: Number(seats),
-      });
+      const fields = { eventCode, name, venue, category, dateTime, priceCents: Number(priceCents) };
+      if (event) {
+        await updateEvent(event.id, fields);
+      } else {
+        await createEvent({ ...fields, seats: Number(seats) });
+      }
       setSuccess(true);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -42,24 +39,20 @@ function AdminEventForm() {
       <input
         id="admin-event-code"
         value={eventCode}
-        onChange={(event) => setEventCode(event.target.value)}
+        onChange={(e) => setEventCode(e.target.value)}
       />
 
       <label htmlFor="admin-event-name">Name</label>
-      <input id="admin-event-name" value={name} onChange={(event) => setName(event.target.value)} />
+      <input id="admin-event-name" value={name} onChange={(e) => setName(e.target.value)} />
 
       <label htmlFor="admin-event-venue">Venue</label>
-      <input
-        id="admin-event-venue"
-        value={venue}
-        onChange={(event) => setVenue(event.target.value)}
-      />
+      <input id="admin-event-venue" value={venue} onChange={(e) => setVenue(e.target.value)} />
 
       <label htmlFor="admin-event-category">Category</label>
       <input
         id="admin-event-category"
         value={category}
-        onChange={(event) => setCategory(event.target.value)}
+        onChange={(e) => setCategory(e.target.value)}
       />
 
       <label htmlFor="admin-event-date-time">Date and time</label>
@@ -67,7 +60,7 @@ function AdminEventForm() {
         id="admin-event-date-time"
         type="datetime-local"
         value={dateTime}
-        onChange={(event) => setDateTime(event.target.value)}
+        onChange={(e) => setDateTime(e.target.value)}
       />
 
       <label htmlFor="admin-event-price">Price (cents)</label>
@@ -76,23 +69,27 @@ function AdminEventForm() {
         type="number"
         min={0}
         value={priceCents}
-        onChange={(event) => setPriceCents(event.target.value)}
+        onChange={(e) => setPriceCents(e.target.value)}
       />
 
-      <label htmlFor="admin-event-seats">Seats</label>
-      <input
-        id="admin-event-seats"
-        type="number"
-        min={1}
-        value={seats}
-        onChange={(event) => setSeats(event.target.value)}
-      />
+      {!event && (
+        <>
+          <label htmlFor="admin-event-seats">Seats</label>
+          <input
+            id="admin-event-seats"
+            type="number"
+            min={1}
+            value={seats}
+            onChange={(e) => setSeats(e.target.value)}
+          />
+        </>
+      )}
 
       <button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Creating...' : 'Create event'}
+        {isSubmitting ? 'Saving...' : event ? 'Save changes' : 'Create event'}
       </button>
 
-      {success && <p>Event created.</p>}
+      {success && <p>{event ? 'Event updated.' : 'Event created.'}</p>}
       {error && <p role="alert">{error}</p>}
     </form>
   );
