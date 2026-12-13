@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, type InitialEntry } from 'react-router-dom';
 import LoginForm from '../../../src/features/auth/LoginForm';
 import { AuthProvider, useAuth } from '../../../src/features/auth/AuthContext';
 import * as authApi from '../../../src/features/auth/auth.api';
@@ -12,10 +12,15 @@ function AuthProbe() {
   return <p>{accessToken ?? 'none'}</p>;
 }
 
-function renderLoginForm() {
+function LocationProbe() {
+  const location = useLocation();
+  return <p>at: {location.pathname + location.search}</p>;
+}
+
+function renderLoginForm(initialEntry: InitialEntry = '/login') {
   return render(
     <AuthProvider>
-      <MemoryRouter initialEntries={['/login']}>
+      <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
           <Route
             path="/login"
@@ -32,6 +37,7 @@ function renderLoginForm() {
               <>
                 <p>Events page</p>
                 <AuthProbe />
+                <LocationProbe />
               </>
             }
           />
@@ -62,6 +68,21 @@ describe('LoginForm', () => {
     expect(authApi.login).toHaveBeenCalledWith({ email: 'user@example.com', password: 'Str0ng!Pass' });
     expect(await screen.findByText('Events page')).toBeInTheDocument();
     expect(screen.getByText('abc123')).toBeInTheDocument();
+  });
+
+  it('returns to the page the user was sent from, keeping its query string', async () => {
+    vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });
+    const user = userEvent.setup();
+    renderLoginForm({
+      pathname: '/login',
+      state: { from: { pathname: '/events', search: '?category=Music' } },
+    });
+
+    await user.type(screen.getByLabelText(/email/i), 'user@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Str0ng!Pass');
+    await user.click(screen.getByRole('button', { name: /log in/i }));
+
+    expect(await screen.findByText('at: /events?category=Music')).toBeInTheDocument();
   });
 
   it('shows the server error message on wrong credentials', async () => {
