@@ -160,4 +160,17 @@ describe('EventList', () => {
     expect(eventsApi.listEvents).not.toHaveBeenCalled();
     expect(screen.getByLabelText(/name/i)).toHaveValue('Jazz');
   });
+
+  it('clicking a category chip searches by that category and marks the chip pressed', async () => {
+    vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+    vi.mocked(eventsApi.searchEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+    const user = userEvent.setup();
+    render(<EventList />, { wrapper: MemoryRouter });
+    await screen.findByText(/no upcoming events/i);
+
+    await user.click(screen.getByRole('button', { name: 'Music' }));
+
+    expect(eventsApi.searchEvents).toHaveBeenCalledWith(expect.objectContaining({ category: 'Music' }));
+    expect(screen.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'true');
+  });
 });
