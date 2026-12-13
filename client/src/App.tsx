@@ -6,6 +6,7 @@ import LoginForm from './features/auth/LoginForm';
 import RegisterForm from './features/auth/RegisterForm';
 import MyBookings from './features/bookings/MyBookings';
 import EventList from './features/events/EventList';
+import LandingPage from './features/landing/LandingPage';
 
 function App() {
   return (
@@ -13,7 +14,8 @@ function App() {
       <BrowserRouter>
         <NavBar />
         <Routes>
-          <Route path="/" element={<EventList />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/events" element={<EventList />} />
           <Route path="/login" element={<LoginForm />} />
           <Route path="/register" element={<RegisterForm />} />
           <Route path="/my-bookings" element={<MyBookings />} />
