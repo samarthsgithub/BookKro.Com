@@ -132,3 +132,18 @@ screen was plain unstyled HTML, since each slice was scoped to behaviour only. T
 as its own, no new backend behaviour) applies a bold/vibrant visual design throughout: saturated
 accent color, gradients, stronger visual accents, mobile-first responsive layouts. Adds
 `lucide-react` (small, tree-shakeable) for nav/button icons instead of text-only controls.
+
+## Q. Landing page and logged-out visitors
+> "Real events if logged in, sign-up CTA if not (Recommended)"
+
+`/` becomes a landing page; the event list moves to `/events`. `GET /api/events` requires login per
+the spec, so the landing page shows a "Recommended events" row from the API only when logged in, and
+a sign-in/sign-up call to action otherwise. No backend change.
+
+## R. Palette revised (supersedes the colours in P)
+> "Dark header + coral-red accent (Recommended)"
+
+UI layout takes reference from bookmyshow.com (dark top bar with search, hero banner, category
+tiles, poster-style cards, horizontal rows) using our own "Ticketly" branding, not theirs. Palette
+moves from indigo/fuchsia gradients to a charcoal header/hero with a coral-red primary accent.
+Decision P's other choices (bold style, lucide-react icons) still stand.
