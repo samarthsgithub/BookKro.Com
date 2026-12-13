@@ -8,7 +8,8 @@
     "start": "node dist/src/server.js",
     "dev": "ts-node src/server.ts",
     "db:migrate:test": "node scripts/migrate-test-db.js",
-    "db:migrate:deploy": "prisma migrate deploy"
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed": "ts-node scripts/seed-demo.ts"
   },
   "keywords": [],
   "author": "",
