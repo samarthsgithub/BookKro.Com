@@ -67,6 +67,10 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
   return data;
 }
 
+export async function deleteEvent(id: string): Promise<void> {
+  await httpClient.delete(`/events/${id}`);
+}
+
 export interface Booking {
   id: string;
   ticketCount: number;
