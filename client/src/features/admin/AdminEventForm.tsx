@@ -1,6 +1,7 @@
 import { CheckCircle2, PlusCircle, Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import ErrorMessage from '../../components/ErrorMessage';
+import { isoToLocalDateTime, localDateTimeToIso } from '../../lib/dateTime';
 import { getErrorMessage } from '../../lib/errors';
 import { createEvent, updateEvent, type Event } from '../events/events.api';
 
@@ -16,7 +17,7 @@ function AdminEventForm({
   const [name, setName] = useState(event?.name ?? '');
   const [venue, setVenue] = useState(event?.venue ?? '');
   const [category, setCategory] = useState(event?.category ?? '');
-  const [dateTime, setDateTime] = useState(event?.dateTime ?? '');
+  const [dateTime, setDateTime] = useState(event ? isoToLocalDateTime(event.dateTime) : '');
   const [priceCents, setPriceCents] = useState(event ? String(event.priceCents) : '');
   const [seats, setSeats] = useState('');
   const [success, setSuccess] = useState(false);
@@ -28,7 +29,14 @@ function AdminEventForm({
     setError(null);
     setIsSubmitting(true);
     try {
-      const fields = { eventCode, name, venue, category, dateTime, priceCents: Number(priceCents) };
+      const fields = {
+        eventCode,
+        name,
+        venue,
+        category,
+        dateTime: dateTime ? localDateTimeToIso(dateTime) : dateTime,
+        priceCents: Number(priceCents),
+      };
       const saved = event
         ? await updateEvent(event.id, fields)
         : await createEvent({ ...fields, seats: Number(seats) });

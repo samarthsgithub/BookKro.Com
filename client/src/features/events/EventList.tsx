@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import ErrorMessage from '../../components/ErrorMessage';
 import PageContainer from '../../components/PageContainer';
 import Spinner from '../../components/Spinner';
+import { endOfLocalDayIso, startOfLocalDayIso } from '../../lib/dateTime';
 import { getErrorMessage } from '../../lib/errors';
 import { CATEGORIES } from './categories';
 import EventCard from './EventCard';
@@ -56,7 +57,12 @@ function EventList() {
   }
 
   function handleSubmit() {
-    const filters = { name, category, dateFrom, dateTo };
+    const filters = {
+      name,
+      category,
+      dateFrom: dateFrom && startOfLocalDayIso(dateFrom),
+      dateTo: dateTo && endOfLocalDayIso(dateTo),
+    };
     const hasFilter = Object.values(filters).some((value) => value !== '');
     loadEvents(hasFilter ? searchEvents(filters) : listEvents());
   }
