@@ -40,6 +40,16 @@ describe('listEvents', () => {
 });
 
 describe('searchEvents', () => {
+  it('requests a later page of GET /events when a page is given', async () => {
+    const body = { events: [], page: 2, limit: 10, total: 12 };
+    vi.mocked(httpClient.get).mockResolvedValue({ data: body });
+
+    const result = await listEvents({ page: 2 });
+
+    expect(httpClient.get).toHaveBeenCalledWith('/events', { params: { page: 2 } });
+    expect(result).toEqual(body);
+  });
+
   it('fetches events from GET /events/search with only the non-empty filters as query params', async () => {
     const body = { events: [], page: 1, limit: 10, total: 0 };
     vi.mocked(httpClient.get).mockResolvedValue({ data: body });
