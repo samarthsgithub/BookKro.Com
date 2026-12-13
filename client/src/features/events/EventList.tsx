@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ErrorMessage from '../../components/ErrorMessage';
 import PageContainer from '../../components/PageContainer';
 import Spinner from '../../components/Spinner';
@@ -11,9 +12,11 @@ const inputClasses =
   'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30';
 
 function EventList() {
+  const [searchParams] = useSearchParams();
+  const nameParam = searchParams.get('name') ?? '';
   const [events, setEvents] = useState<Event[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(nameParam);
   const [category, setCategory] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -24,8 +27,9 @@ function EventList() {
   }
 
   useEffect(() => {
-    loadEvents(listEvents());
-  }, []);
+    setName(nameParam);
+    loadEvents(nameParam ? searchEvents({ name: nameParam }) : listEvents());
+  }, [nameParam]);
 
   function handleClear() {
     setName('');
