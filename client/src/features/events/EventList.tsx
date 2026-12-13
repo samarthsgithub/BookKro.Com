@@ -220,7 +220,7 @@ function EventList() {
                 className={inputClasses}
               />
             </div>
-            <div className="col-span-2 flex flex-col gap-1 md:col-span-1">
+            <div className="col-span-2 flex flex-col gap-1 md:col-span-1 lg:col-span-2">
               <label htmlFor="filter-venue" className={labelClasses}>
                 Venue
               </label>
@@ -258,7 +258,7 @@ function EventList() {
                 className={inputClasses}
               />
             </div>
-            <div className="flex flex-col gap-1 lg:col-start-4 lg:row-start-2">
+            <div className="flex flex-col gap-1">
               <label htmlFor="filter-price-min" className={labelClasses}>
                 Min price ($)
               </label>
@@ -274,7 +274,7 @@ function EventList() {
                 className={inputClasses}
               />
             </div>
-            <div className="flex flex-col gap-1 lg:row-start-2">
+            <div className="flex flex-col gap-1">
               <label htmlFor="filter-price-max" className={labelClasses}>
                 Max price ($)
               </label>
@@ -290,7 +290,7 @@ function EventList() {
                 className={inputClasses}
               />
             </div>
-            <div className="col-span-2 flex items-end gap-2 md:col-span-3 lg:col-span-1 lg:col-start-6 lg:row-start-2">
+            <div className="col-span-2 flex items-end gap-2 md:col-span-1 lg:col-span-2 lg:col-start-5">
               <button
                 type="submit"
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600"

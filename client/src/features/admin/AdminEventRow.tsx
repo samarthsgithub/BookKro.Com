@@ -105,7 +105,7 @@ function AdminEventRow({ event, onDeleted }: { event: Event; onDeleted: (id: str
               currentEvent.seatsAvailable === 0 ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600'
             }`}
           >
-            {currentEvent.seatsAvailable} seats left
+            {currentEvent.seatsAvailable} {currentEvent.seatsAvailable === 1 ? 'seat' : 'seats'} left
           </p>
         </div>
 
