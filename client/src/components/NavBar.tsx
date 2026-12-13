@@ -15,6 +15,11 @@ function NavBar() {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
 
+  async function handleLogout() {
+    await logout();
+    navigate('/', { replace: true });
+  }
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     navigate(`/events?${new URLSearchParams({ name: query.trim() })}`);
@@ -52,7 +57,7 @@ function NavBar() {
             {isLoggedIn ? (
               <button
                 type="button"
-                onClick={() => logout()}
+                onClick={handleLogout}
                 className="flex items-center gap-1.5 rounded-md border border-white/25 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-white/10"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />

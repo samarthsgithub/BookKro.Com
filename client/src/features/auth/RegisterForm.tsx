@@ -1,14 +1,13 @@
-import { CheckCircle2, UserPlus } from 'lucide-react';
+import { Check, CheckCircle2, Circle, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ErrorMessage from '../../components/ErrorMessage';
-import PageContainer from '../../components/PageContainer';
+import PasswordInput from '../../components/PasswordInput';
 import { getErrorMessage } from '../../lib/errors';
 import { register } from './auth.api';
+import AuthCard, { authButtonClasses, authInputClasses, authLabelClasses } from './AuthCard';
 import { useAuth } from './AuthContext';
-
-const inputClasses =
-  'w-full rounded-xl border border-slate-200 px-4 py-2.5 text-slate-900 shadow-sm transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30';
+import { meetsAllPasswordRules, PASSWORD_RULES } from './passwordRules';
 
 function RegisterForm() {
   const [email, setEmail] = useState('');
@@ -21,12 +20,19 @@ function RegisterForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
     setAutoLoginFailed(false);
+
+    if (!meetsAllPasswordRules(password)) {
+      setError("Your password doesn't meet all the requirements yet.");
+      return;
+    }
+
+    setError(null);
     setIsSubmitting(true);
+    const trimmedEmail = email.trim();
 
     try {
-      await register({ email, password });
+      await register({ email: trimmedEmail, password });
     } catch (err) {
       setError(getErrorMessage(err));
       setIsSubmitting(false);
@@ -35,7 +41,7 @@ function RegisterForm() {
 
     // Decision T: sign the new user straight in with the credentials they just chose.
     try {
-      await login(email, password);
+      await login(trimmedEmail, password);
       navigate('/events', { replace: true });
     } catch {
       // The account exists even though this login failed, so don't show it as a registration error.
@@ -45,67 +51,95 @@ function RegisterForm() {
   }
 
   return (
-    <PageContainer>
-      <div className="mx-auto max-w-md rounded-2xl border border-slate-100 bg-white p-8 shadow-xl">
-        <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-500 text-white">
-            <UserPlus className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h1 className="text-2xl font-bold text-slate-900">Create your account</h1>
-          <p className="text-sm text-slate-500">Sign up to start booking event tickets.</p>
+    <AuthCard
+      icon={<UserPlus className="h-6 w-6" aria-hidden="true" />}
+      title="Create your account"
+      subtitle="Sign up to start booking tickets in seconds."
+      footer={
+        autoLoginFailed ? null : (
+          <>
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700">
+              Log in
+            </Link>
+          </>
+        )
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="register-email" className={authLabelClasses}>
+            Email
+          </label>
+          <input
+            id="register-email"
+            type="email"
+            autoComplete="email"
+            required
+            autoFocus
+            placeholder="you@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className={authInputClasses}
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="register-email" className="text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              id="register-email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className={inputClasses}
-            />
-          </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="register-password" className={authLabelClasses}>
+            Password
+          </label>
+          <PasswordInput
+            id="register-password"
+            autoComplete="new-password"
+            required
+            aria-describedby="password-rules"
+            value={password}
+            onChange={(event) => {
+              setError(null);
+              setPassword(event.target.value);
+            }}
+            className={authInputClasses}
+          />
+          <ul id="password-rules" className="mt-1 grid grid-cols-1 gap-1 sm:grid-cols-2">
+            {PASSWORD_RULES.map((rule) => {
+              const isMet = rule.test(password);
+              return (
+                <li
+                  key={rule.label}
+                  aria-label={`${rule.label}: ${isMet ? 'done' : 'not yet'}`}
+                  className={`flex items-center gap-1.5 text-xs transition ${isMet ? 'text-emerald-600' : 'text-slate-400'}`}
+                >
+                  {isMet ? (
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Circle className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {rule.label}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="register-password" className="text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <input
-              id="register-password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className={inputClasses}
-            />
-          </div>
+        <button type="submit" disabled={isSubmitting} className={authButtonClasses}>
+          {isSubmitting ? 'Registering...' : 'Register'}
+        </button>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="mt-2 rounded-xl bg-brand-500 px-4 py-2.5 font-semibold text-white shadow-md transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSubmitting ? 'Registering...' : 'Register'}
-          </button>
-
-          {autoLoginFailed && (
-            <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              <CheckCircle2 className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-              <span>
-                Your account was created, but we couldn't sign you in automatically. Please{' '}
-                <Link to="/login" className="font-semibold underline">
-                  log in
-                </Link>
-                .
-              </span>
-            </p>
-          )}
-          {error && <ErrorMessage>{error}</ErrorMessage>}
-        </form>
-      </div>
-    </PageContainer>
+        {autoLoginFailed && (
+          <p className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+            <span>
+              Your account was created, but we couldn't sign you in automatically. Please{' '}
+              <Link to="/login" className="font-semibold underline">
+                log in
+              </Link>
+              .
+            </span>
+          </p>
+        )}
+        {error && <ErrorMessage>{error}</ErrorMessage>}
+      </form>
+    </AuthCard>
   );
 }
 

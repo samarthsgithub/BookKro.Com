@@ -4,6 +4,7 @@ import NavBar from './components/NavBar';
 import AdminEvents from './features/admin/AdminEvents';
 import { AuthProvider } from './features/auth/AuthContext';
 import LoginForm from './features/auth/LoginForm';
+import RedirectIfAuthenticated from './features/auth/RedirectIfAuthenticated';
 import RegisterForm from './features/auth/RegisterForm';
 import RequireAuth from './features/auth/RequireAuth';
 import MyBookings from './features/bookings/MyBookings';
@@ -20,8 +21,8 @@ function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/events" element={<RequireAuth><EventList /></RequireAuth>} />
-              <Route path="/login" element={<LoginForm />} />
-              <Route path="/register" element={<RegisterForm />} />
+              <Route path="/login" element={<RedirectIfAuthenticated><LoginForm /></RedirectIfAuthenticated>} />
+              <Route path="/register" element={<RedirectIfAuthenticated><RegisterForm /></RedirectIfAuthenticated>} />
               <Route path="/my-bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
               <Route path="/admin" element={<RequireAuth><AdminEvents /></RequireAuth>} />
             </Routes>
