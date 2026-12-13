@@ -41,7 +41,7 @@ function AdminEventRow({ event, onDeleted }: { event: Event; onDeleted: (id: str
 
   if (isEditing) {
     return (
-      <li className="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/40 p-5 shadow-md">
+      <li className="rounded-2xl border border-brand-200 bg-brand-50/40 p-5 shadow-md">
         <AdminEventForm
           event={currentEvent}
           onSaved={(saved) => {
@@ -78,13 +78,13 @@ function AdminEventRow({ event, onDeleted }: { event: Event; onDeleted: (id: str
           min={1}
           value={seatsToAdd}
           onChange={(e) => setSeatsToAdd(e.target.value)}
-          className="w-20 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm shadow-sm focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30"
+          className="w-20 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
         />
         <button
           type="button"
           disabled={isAddingSeats}
           onClick={handleAddSeats}
-          className="flex items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <PlusCircle className="h-4 w-4" aria-hidden="true" />
           {isAddingSeats ? 'Adding...' : 'Add seats'}

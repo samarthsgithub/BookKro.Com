@@ -5,7 +5,7 @@ import { getErrorMessage } from '../../lib/errors';
 import { createEvent, updateEvent, type Event } from '../events/events.api';
 
 const inputClasses =
-  'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30';
+  'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 shadow-sm transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30';
 const labelClasses = 'text-xs font-semibold text-slate-500';
 
 function AdminEventForm({
@@ -52,7 +52,7 @@ function AdminEventForm({
     >
       {!event && (
         <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900">
-          <PlusCircle className="h-5 w-5 text-fuchsia-600" aria-hidden="true" />
+          <PlusCircle className="h-5 w-5 text-brand-500" aria-hidden="true" />
           Create event
         </h2>
       )}
@@ -153,7 +153,7 @@ function AdminEventForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="mt-3 flex w-fit items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-3 flex w-fit items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {event ? <Save className="h-4 w-4" aria-hidden="true" /> : <PlusCircle className="h-4 w-4" aria-hidden="true" />}
         {isSubmitting ? 'Saving...' : event ? 'Save changes' : 'Create event'}
