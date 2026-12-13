@@ -19,15 +19,27 @@ describe('App', () => {
 
   it.each(['/events', '/my-bookings', '/admin'])(
     'sends a logged-out visitor at %s to the login form',
-    (path) => {
+    async (path) => {
+      vi.mocked(authApi.refresh).mockRejectedValue(new Error('no refresh cookie'));
       window.history.pushState({}, '', path);
 
       render(<App />);
 
-      expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
       expect(window.location.pathname).toBe('/login');
     },
   );
+
+  it('keeps a returning visitor on /events after a reload when their session can be restored', async () => {
+    vi.mocked(authApi.refresh).mockResolvedValue({ accessToken: 'restored-token' });
+    vi.mocked(eventsApi.listEvents).mockImplementation(() => new Promise(() => {}));
+    window.history.pushState({}, '', '/events');
+
+    render(<App />);
+
+    expect(await screen.findByText(/loading events/i)).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/events');
+  });
 
   it('renders the event list at /events after logging in', async () => {
     vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });

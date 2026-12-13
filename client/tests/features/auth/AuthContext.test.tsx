@@ -40,7 +40,43 @@ function makeToken(payload: object): string {
   return `${header}.${body}.signature`;
 }
 
+function SessionProbe() {
+  const { accessToken, isRestoring } = useAuth();
+  return (
+    <p>
+      restoring: {String(isRestoring)}, accessToken: {String(accessToken)}
+    </p>
+  );
+}
+
 describe('AuthProvider', () => {
+  it('restores the session on load using the refresh cookie', async () => {
+    vi.mocked(authApi.refresh).mockResolvedValue({ accessToken: 'restored-token' });
+    const setAccessTokenSpy = vi.spyOn(httpClient, 'setAccessToken');
+
+    render(
+      <AuthProvider>
+        <SessionProbe />
+      </AuthProvider>,
+    );
+
+    expect(screen.getByText('restoring: true, accessToken: null')).toBeInTheDocument();
+    expect(await screen.findByText('restoring: false, accessToken: restored-token')).toBeInTheDocument();
+    expect(setAccessTokenSpy).toHaveBeenCalledWith('restored-token');
+  });
+
+  it('finishes restoring logged out when there is no valid refresh cookie', async () => {
+    vi.mocked(authApi.refresh).mockRejectedValue(new Error('401'));
+
+    render(
+      <AuthProvider>
+        <SessionProbe />
+      </AuthProvider>,
+    );
+
+    expect(await screen.findByText('restoring: false, accessToken: null')).toBeInTheDocument();
+  });
+
   it('mirrors the access token into httpClient on successful login', async () => {
     vi.mocked(authApi.login).mockResolvedValue({ accessToken: 'abc123' });
     const setAccessTokenSpy = vi.spyOn(httpClient, 'setAccessToken');
