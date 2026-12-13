@@ -71,6 +71,11 @@ export async function deleteEvent(id: string): Promise<void> {
   await httpClient.delete(`/events/${id}`);
 }
 
+export async function addSeats(id: string, seats: number): Promise<Event> {
+  const { data } = await httpClient.post<Event>(`/events/${id}/add-seats`, { seats });
+  return data;
+}
+
 export interface Booking {
   id: string;
   ticketCount: number;
