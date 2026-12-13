@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import AdminEvents from './features/admin/AdminEvents';
 import { AuthProvider } from './features/auth/AuthContext';
 import LoginForm from './features/auth/LoginForm';
 import RegisterForm from './features/auth/RegisterForm';
@@ -14,6 +15,7 @@ function App() {
           <Route path="/login" element={<LoginForm />} />
           <Route path="/register" element={<RegisterForm />} />
           <Route path="/my-bookings" element={<MyBookings />} />
+          <Route path="/admin" element={<AdminEvents />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
