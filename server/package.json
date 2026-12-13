@@ -4,9 +4,11 @@
   "main": "index.js",
   "scripts": {
     "test": "jest",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/copy-prisma-engine.js",
+    "start": "node dist/src/server.js",
     "dev": "ts-node src/server.ts",
-    "db:migrate:test": "node scripts/migrate-test-db.js"
+    "db:migrate:test": "node scripts/migrate-test-db.js",
+    "db:migrate:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +23,7 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
+    "prisma": "^6.19.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -33,7 +36,6 @@
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
     "jest": "^30.5.2",
-    "prisma": "^6.19.3",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
