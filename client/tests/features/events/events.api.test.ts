@@ -1,5 +1,5 @@
 import { httpClient } from '../../../src/lib/httpClient';
-import { bookEvent, listEvents, searchEvents } from '../../../src/features/events/events.api';
+import { bookEvent, createEvent, listEvents, searchEvents } from '../../../src/features/events/events.api';
 
 vi.mock('../../../src/lib/httpClient');
 
@@ -40,6 +40,27 @@ describe('searchEvents', () => {
 
     expect(httpClient.get).toHaveBeenCalledWith('/events/search', { params: { name: 'Concert' } });
     expect(result).toEqual(body);
+  });
+});
+
+describe('createEvent', () => {
+  it('posts the new event to POST /events and returns the created event', async () => {
+    const input = {
+      eventCode: 'EVT2',
+      name: 'Festival',
+      venue: 'Park',
+      category: 'Music',
+      dateTime: '2026-02-01T20:00:00.000Z',
+      priceCents: 3000,
+      seats: 50,
+    };
+    const created = { id: '2', ...input, seatsAvailable: 50 };
+    vi.mocked(httpClient.post).mockResolvedValue({ data: created });
+
+    const result = await createEvent(input);
+
+    expect(httpClient.post).toHaveBeenCalledWith('/events', input);
+    expect(result).toEqual(created);
   });
 });
 
