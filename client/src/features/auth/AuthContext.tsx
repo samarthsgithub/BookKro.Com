@@ -1,6 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { login as loginApi, logout as logoutApi, refresh as refreshApi } from './auth.api';
-import { setAccessToken as setHttpClientAccessToken, setRefreshHandler } from '../../lib/httpClient';
+import {
+  refreshAccessToken,
+  setAccessToken as setHttpClientAccessToken,
+  setRefreshHandler,
+} from '../../lib/httpClient';
 
 interface AuthContextValue {
   accessToken: string | null;
@@ -48,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setRefreshHandler(refreshSession);
-    refreshSession().finally(() => setIsRestoring(false));
+    refreshAccessToken().finally(() => setIsRestoring(false));
     return () => setRefreshHandler(null);
   }, [refreshSession]);
 

@@ -21,7 +21,15 @@ export function setRefreshHandler(handler: RefreshHandler | null): void {
   refreshHandler = handler;
 }
 
-// Refresh tokens rotate on use, so concurrent 401s must share a single refresh call.
+/**
+ * Runs the registered refresh handler, sharing one in-flight call between all callers.
+ * Refresh tokens rotate on use, so concurrent refreshes (several 401s at once, or React
+ * StrictMode running the restore effect twice) must not each spend the same cookie.
+ */
+export function refreshAccessToken(): Promise<string | null> {
+  return refreshHandler ? refreshOnce(refreshHandler) : Promise.resolve(null);
+}
+
 function refreshOnce(handler: RefreshHandler): Promise<string | null> {
   refreshInFlight ??= handler().finally(() => {
     refreshInFlight = null;
