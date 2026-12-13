@@ -1,5 +1,6 @@
 import { httpClient } from '../../../src/lib/httpClient';
 import {
+  addSeats,
   bookEvent,
   createEvent,
   deleteEvent,
@@ -98,6 +99,27 @@ describe('deleteEvent', () => {
     await deleteEvent('2');
 
     expect(httpClient.delete).toHaveBeenCalledWith('/events/2');
+  });
+});
+
+describe('addSeats', () => {
+  it('posts the seat count to /events/:id/add-seats and returns the updated event', async () => {
+    const updated = {
+      id: '2',
+      eventCode: 'EVT2',
+      name: 'Festival',
+      venue: 'Park',
+      category: 'Music',
+      dateTime: '2026-02-01T20:00:00.000Z',
+      priceCents: 3000,
+      seatsAvailable: 70,
+    };
+    vi.mocked(httpClient.post).mockResolvedValue({ data: updated });
+
+    const result = await addSeats('2', 20);
+
+    expect(httpClient.post).toHaveBeenCalledWith('/events/2/add-seats', { seats: 20 });
+    expect(result).toEqual(updated);
   });
 });
 
