@@ -2,6 +2,8 @@
 
 A full-stack ticket booking app, built test-first as a TDD kata.
 
+**Live demo:** https://book-kro-com.vercel.app (the backend is on a free tier, so the first request can be slow)
+
 - Visitors browse and search upcoming events, then book seats.
 - They can cancel a booking any time before the event starts.
 - Admins create, edit and delete events, and can add seats to an event.
