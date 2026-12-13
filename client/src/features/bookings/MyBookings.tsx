@@ -7,12 +7,14 @@ import Spinner from '../../components/Spinner';
 import { getErrorMessage } from '../../lib/errors';
 import BookingCard from './BookingCard';
 import { listMyBookings, type Booking } from './bookings.api';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 function isUpcoming(booking: Booking, now: Date) {
   return booking.status !== 'CANCELLED' && new Date(booking.event.dateTime) > now;
 }
 
 function MyBookings() {
+  useDocumentTitle('My bookings');
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 

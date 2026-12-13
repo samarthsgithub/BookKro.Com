@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Footer from './components/Footer';
 import NavBar from './components/NavBar';
+import NotFound from './components/NotFound';
+import ScrollToTop from './components/ScrollToTop';
 import AdminEvents from './features/admin/AdminEvents';
 import { AuthProvider } from './features/auth/AuthContext';
 import LoginForm from './features/auth/LoginForm';
@@ -15,6 +17,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <div className="flex min-h-screen flex-col">
           <NavBar />
           <main className="flex-1">
@@ -25,6 +28,7 @@ function App() {
               <Route path="/register" element={<RedirectIfAuthenticated><RegisterForm /></RedirectIfAuthenticated>} />
               <Route path="/my-bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
               <Route path="/admin" element={<RequireAuth><AdminEvents /></RequireAuth>} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
           <Footer />

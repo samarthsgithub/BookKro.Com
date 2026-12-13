@@ -10,6 +10,7 @@ import { CATEGORIES } from '../events/categories';
 import { getCategoryStyle } from '../events/categoryStyles';
 import EventPoster from '../events/EventPoster';
 import { listEvents, type Event } from '../events/events.api';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 const HOW_IT_WORKS = [
   { Icon: Search, title: 'Discover', text: 'Browse concerts, comedy, sports and more happening near you.' },
@@ -18,6 +19,7 @@ const HOW_IT_WORKS = [
 ];
 
 function LandingPage() {
+  useDocumentTitle();
   const { accessToken } = useAuth();
   const [events, setEvents] = useState<Event[] | null>(null);
   const [error, setError] = useState<string | null>(null);

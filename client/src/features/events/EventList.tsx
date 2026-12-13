@@ -9,6 +9,7 @@ import { getErrorMessage } from '../../lib/errors';
 import { CATEGORIES } from './categories';
 import EventCard from './EventCard';
 import { listEvents, searchEvents, type Event, type ListEventsResult } from './events.api';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 /** Filters edited in the form. Kept in the URL (as typed) so results survive reloads and can be shared. */
 interface FormFilters {
@@ -68,6 +69,7 @@ const inputClasses =
 const labelClasses = 'text-xs font-semibold text-slate-500';
 
 function EventList() {
+  useDocumentTitle('Events');
   const [searchParams, setSearchParams] = useSearchParams();
   const paramsKey = searchParams.toString();
   const category = searchParams.get('category') ?? '';

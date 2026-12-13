@@ -7,8 +7,10 @@ import { getErrorMessage } from '../../lib/errors';
 import { listEvents, type Event } from '../events/events.api';
 import AdminEventForm from './AdminEventForm';
 import AdminEventRow from './AdminEventRow';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 function AdminEvents() {
+  useDocumentTitle('Manage events');
   const [events, setEvents] = useState<Event[] | null>(null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);

@@ -8,8 +8,10 @@ import { register } from './auth.api';
 import AuthCard, { authButtonClasses, authInputClasses, authLabelClasses } from './AuthCard';
 import { useAuth } from './AuthContext';
 import { meetsAllPasswordRules, PASSWORD_RULES } from './passwordRules';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 function RegisterForm() {
+  useDocumentTitle('Create account');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [autoLoginFailed, setAutoLoginFailed] = useState(false);

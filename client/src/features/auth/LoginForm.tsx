@@ -6,8 +6,10 @@ import PasswordInput from '../../components/PasswordInput';
 import { getErrorMessage } from '../../lib/errors';
 import AuthCard, { authButtonClasses, authInputClasses, authLabelClasses } from './AuthCard';
 import { useAuth } from './AuthContext';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 function LoginForm() {
+  useDocumentTitle('Log in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +47,11 @@ function LoginForm() {
         </>
       }
     >
+      {from && (
+        <p className="mb-4 rounded-lg bg-brand-50 px-4 py-3 text-center text-sm text-brand-700">
+          Log in to continue. We'll take you straight back.
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="login-email" className={authLabelClasses}>
