@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import EventList from '../../../src/features/events/EventList';
 import * as eventsApi from '../../../src/features/events/events.api';
 
@@ -9,7 +10,7 @@ describe('EventList', () => {
   it('shows a loading state while events are being fetched', () => {
     vi.mocked(eventsApi.listEvents).mockImplementation(() => new Promise(() => {}));
 
-    render(<EventList />);
+    render(<EventList />, { wrapper: MemoryRouter });
 
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
   });
@@ -33,7 +34,7 @@ describe('EventList', () => {
       total: 1,
     });
 
-    render(<EventList />);
+    render(<EventList />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText('Concert')).toBeInTheDocument();
     expect(screen.getByText('Arena')).toBeInTheDocument();
@@ -43,7 +44,7 @@ describe('EventList', () => {
   it('shows an empty state when there are no upcoming events', async () => {
     vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
 
-    render(<EventList />);
+    render(<EventList />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
   });
@@ -53,7 +54,7 @@ describe('EventList', () => {
       response: { data: { error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on our end.' } } },
     });
 
-    render(<EventList />);
+    render(<EventList />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText(/something went wrong on our end/i)).toBeInTheDocument();
   });
@@ -61,7 +62,7 @@ describe('EventList', () => {
   it('renders a filter form with labelled inputs and a search button', async () => {
     vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
 
-    render(<EventList />);
+    render(<EventList />, { wrapper: MemoryRouter });
 
     expect(screen.getByLabelText(/name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/category/i)).toBeInTheDocument();
@@ -90,7 +91,7 @@ describe('EventList', () => {
       total: 1,
     });
     const user = userEvent.setup();
-    render(<EventList />);
+    render(<EventList />, { wrapper: MemoryRouter });
     await screen.findByText(/no upcoming events/i);
 
     await user.type(screen.getByLabelText(/name/i), 'Jazz');
@@ -103,7 +104,7 @@ describe('EventList', () => {
   it('calls listEvents (not searchEvents) when the form is submitted with every filter blank', async () => {
     vi.mocked(eventsApi.listEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
     const user = userEvent.setup();
-    render(<EventList />);
+    render(<EventList />, { wrapper: MemoryRouter });
     await screen.findByText(/no upcoming events/i);
 
     await user.click(screen.getByRole('button', { name: /search/i }));
@@ -132,7 +133,7 @@ describe('EventList', () => {
       total: 1,
     });
     const user = userEvent.setup();
-    render(<EventList />);
+    render(<EventList />, { wrapper: MemoryRouter });
     await screen.findByText(/no upcoming events/i);
     await user.type(screen.getByLabelText(/name/i), 'Jazz');
     await user.click(screen.getByRole('button', { name: /search/i }));
@@ -143,5 +144,20 @@ describe('EventList', () => {
     expect(screen.getByLabelText(/name/i)).toHaveValue('');
     expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
     expect(eventsApi.listEvents).toHaveBeenCalledTimes(2);
+  });
+
+  it('searches by the ?name= query param on load and pre-fills the name filter', async () => {
+    vi.mocked(eventsApi.searchEvents).mockResolvedValue({ events: [], page: 1, limit: 10, total: 0 });
+
+    render(
+      <MemoryRouter initialEntries={['/events?name=Jazz']}>
+        <EventList />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
+    expect(eventsApi.searchEvents).toHaveBeenCalledWith(expect.objectContaining({ name: 'Jazz' }));
+    expect(eventsApi.listEvents).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/name/i)).toHaveValue('Jazz');
   });
 });
