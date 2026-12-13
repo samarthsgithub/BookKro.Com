@@ -95,7 +95,7 @@ describe('EventCard', () => {
     renderCard(baseEvent);
 
     expect(screen.getByText('Total $25.00')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /more tickets/i }));
+    await user.click(screen.getByRole('button', { name: /increase quantity/i }));
 
     expect(screen.getByLabelText(/ticket/i)).toHaveValue(2);
     expect(screen.getByText('Total $50.00')).toBeInTheDocument();
@@ -105,11 +105,11 @@ describe('EventCard', () => {
     const user = userEvent.setup();
     renderCard({ ...baseEvent, seatsAvailable: 2 });
 
-    expect(screen.getByRole('button', { name: /fewer tickets/i })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: /more tickets/i }));
+    expect(screen.getByRole('button', { name: /decrease quantity/i })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /increase quantity/i }));
 
     expect(screen.getByLabelText(/ticket/i)).toHaveValue(2);
-    expect(screen.getByRole('button', { name: /more tickets/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /increase quantity/i })).toBeDisabled();
   });
 
   it('warns when only a few seats are left', () => {
@@ -123,7 +123,7 @@ describe('EventCard', () => {
     const user = userEvent.setup();
     renderCard({ ...baseEvent, seatsAvailable: 5 });
 
-    await user.click(screen.getByRole('button', { name: /more tickets/i }));
+    await user.click(screen.getByRole('button', { name: /increase quantity/i }));
     await user.click(screen.getByRole('button', { name: /book/i }));
 
     expect(await screen.findByText(/booked 2 tickets/i)).toBeInTheDocument();
