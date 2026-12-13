@@ -16,8 +16,10 @@ function NavBar() {
   const navigate = useNavigate();
 
   async function handleLogout() {
-    await logout();
+    // Leave first: if the token were cleared while a protected page is mounted, its RequireAuth
+    // would redirect to /login instead.
     navigate('/', { replace: true });
+    await logout();
   }
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
