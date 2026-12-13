@@ -1,22 +1,31 @@
-import { Ban, Ticket, XCircle } from 'lucide-react';
+import { CalendarClock, MapPin, Ticket } from 'lucide-react';
 import { useState } from 'react';
 import ErrorMessage from '../../components/ErrorMessage';
 import { getErrorMessage } from '../../lib/errors';
+import { formatEventDate } from '../../lib/formatEventDate';
 import { formatPrice } from '../../lib/formatPrice';
+import { getCategoryStyle } from '../events/categoryStyles';
 import { cancelBooking, type Booking } from './bookings.api';
 
 function BookingCard({ booking }: { booking: Booking }) {
   const [status, setStatus] = useState(booking.status);
   const [error, setError] = useState<string | null>(null);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
-  const isCancelled = status === 'CANCELLED';
 
-  async function handleCancel() {
+  const { event } = booking;
+  const isCancelled = status === 'CANCELLED';
+  const hasStarted = new Date(event.dateTime) <= new Date();
+  const { gradient, Icon } = getCategoryStyle(event.category);
+  const ticketLabel = `${booking.ticketCount} ${booking.ticketCount === 1 ? 'ticket' : 'tickets'}`;
+
+  async function handleConfirmCancel() {
     setError(null);
     setIsCancelling(true);
     try {
       const updated = await cancelBooking(booking.id);
       setStatus(updated.status);
+      setIsConfirming(false);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -25,40 +34,95 @@ function BookingCard({ booking }: { booking: Booking }) {
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-md sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-          <Ticket className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div className="flex flex-col gap-0.5">
-          <p className="text-sm text-slate-500">Event: {booking.eventId}</p>
-          <p className="font-semibold text-slate-900">Tickets: {booking.ticketCount}</p>
-          <p className="font-semibold text-brand-600">{formatPrice(booking.totalPriceCents)}</p>
+    <li
+      className={`flex overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-black/5 ${isCancelled || hasStarted ? 'opacity-80' : ''}`}
+    >
+      <div
+        className={`hidden w-28 flex-none flex-col items-center justify-center gap-2 bg-gradient-to-br ${gradient} text-white sm:flex ${isCancelled ? 'grayscale' : ''}`}
+        aria-hidden="true"
+      >
+        <Icon className="h-8 w-8" />
+        <span className="text-[10px] font-semibold uppercase tracking-widest opacity-80">{event.eventCode}</span>
+      </div>
+
+      {/* Perforated edge between the stub and the ticket body. */}
+      <div className="hidden border-l-2 border-dashed border-slate-200 sm:block" aria-hidden="true" />
+
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="truncate text-lg font-bold text-ink-900">{event.name}</h3>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+              <CalendarClock className="h-4 w-4 flex-none text-brand-500" aria-hidden="true" />
+              {formatEventDate(event.dateTime)}
+            </p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-slate-500">
+              <MapPin className="h-4 w-4 flex-none text-brand-500" aria-hidden="true" />
+              <span>{event.venue}</span>
+            </p>
+          </div>
           <span
-            className={`mt-1 inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
               isCancelled ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'
             }`}
           >
-            {isCancelled && <Ban className="h-3 w-3" aria-hidden="true" />}
-            {status}
+            {isCancelled ? 'Cancelled' : 'Confirmed'}
           </span>
-          {error && (
-            <div className="mt-2">
-              <ErrorMessage>{error}</ErrorMessage>
-            </div>
+        </div>
+
+        <div className="flex flex-wrap items-end justify-between gap-3 border-t border-dashed border-slate-200 pt-3">
+          <div className="flex items-center gap-4 text-sm">
+            <span className="flex items-center gap-1.5 font-medium text-slate-700">
+              <Ticket className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              {ticketLabel}
+            </span>
+            <span className="text-base font-bold text-ink-900">{formatPrice(booking.totalPriceCents)}</span>
+          </div>
+
+          {!isCancelled && !isConfirming && (
+            <button
+              type="button"
+              disabled={hasStarted}
+              onClick={() => setIsConfirming(true)}
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:bg-transparent disabled:hover:text-slate-600"
+            >
+              Cancel booking
+            </button>
           )}
         </div>
-      </div>
 
-      <button
-        type="button"
-        disabled={isCancelled || isCancelling}
-        onClick={handleCancel}
-        className="flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400 disabled:hover:bg-transparent"
-      >
-        <XCircle className="h-4 w-4" aria-hidden="true" />
-        {isCancelling ? 'Cancelling...' : 'Cancel'}
-      </button>
+        {!isCancelled && hasStarted && (
+          <p className="text-xs text-slate-500">This event has already started, so it can no longer be cancelled.</p>
+        )}
+
+        {isConfirming && !isCancelled && (
+          <div className="flex flex-col gap-3 rounded-lg bg-rose-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-rose-800">
+              Cancel {ticketLabel} for {event.name}? Your seats will be released.
+            </p>
+            <div className="flex flex-none gap-2">
+              <button
+                type="button"
+                onClick={() => setIsConfirming(false)}
+                disabled={isCancelling}
+                className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50"
+              >
+                Keep booking
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCancel}
+                disabled={isCancelling}
+                className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
+              >
+                {isCancelling ? 'Cancelling...' : 'Yes, cancel'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {error && <ErrorMessage>{error}</ErrorMessage>}
+      </div>
     </li>
   );
 }

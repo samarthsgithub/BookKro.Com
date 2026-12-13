@@ -15,7 +15,7 @@ describe('NavBar', () => {
   it('shows Login and Register links when logged out', () => {
     vi.mocked(useAuth).mockReturnValue({
       accessToken: null,
-      isAdmin: false,
+      isAdmin: false, isRestoring: false,
       login: vi.fn(),
       logout: vi.fn(),
     });
@@ -31,7 +31,7 @@ describe('NavBar', () => {
   it('shows My Bookings and Logout, but not Admin, for a logged-in non-admin', () => {
     vi.mocked(useAuth).mockReturnValue({
       accessToken: 'token',
-      isAdmin: false,
+      isAdmin: false, isRestoring: false,
       login: vi.fn(),
       logout: vi.fn(),
     });
@@ -47,7 +47,7 @@ describe('NavBar', () => {
   it('shows an Admin link for a logged-in admin', () => {
     vi.mocked(useAuth).mockReturnValue({
       accessToken: 'token',
-      isAdmin: true,
+      isAdmin: true, isRestoring: false,
       login: vi.fn(),
       logout: vi.fn(),
     });
@@ -60,7 +60,7 @@ describe('NavBar', () => {
   it('links Events to the /events page', () => {
     vi.mocked(useAuth).mockReturnValue({
       accessToken: null,
-      isAdmin: false,
+      isAdmin: false, isRestoring: false,
       login: vi.fn(),
       logout: vi.fn(),
     });
@@ -73,7 +73,7 @@ describe('NavBar', () => {
   it('submitting the search box navigates to /events with the query as ?name=', async () => {
     vi.mocked(useAuth).mockReturnValue({
       accessToken: 'token',
-      isAdmin: false,
+      isAdmin: false, isRestoring: false,
       login: vi.fn(),
       logout: vi.fn(),
     });
@@ -96,7 +96,7 @@ describe('NavBar', () => {
     const logout = vi.fn();
     vi.mocked(useAuth).mockReturnValue({
       accessToken: 'token',
-      isAdmin: false,
+      isAdmin: false, isRestoring: false,
       login: vi.fn(),
       logout,
     });

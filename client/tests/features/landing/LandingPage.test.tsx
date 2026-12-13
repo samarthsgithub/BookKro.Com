@@ -8,7 +8,7 @@ vi.mock('../../../src/features/auth/AuthContext');
 vi.mock('../../../src/features/events/events.api');
 
 function mockAuth(accessToken: string | null) {
-  vi.mocked(useAuth).mockReturnValue({ accessToken, isAdmin: false, login: vi.fn(), logout: vi.fn() });
+  vi.mocked(useAuth).mockReturnValue({ accessToken, isAdmin: false, isRestoring: false, login: vi.fn(), logout: vi.fn() });
 }
 
 describe('LandingPage', () => {
